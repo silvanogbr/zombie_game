@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZONA MORTA 3D — FPS Sobrevivência Zumbi</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-wrapper">
+    <!-- Three.js 3D WebGL Viewport -->
+    <div id="viewport3d"></div>
+
+    <!-- Damage / Low-HP vignette overlay -->
+    <div id="vignette"></div>
+
+    <!-- FPS Crosshair & Hitmarker -->
+    <div id="crosshair" class="hidden">
+      <div class="ch-line ch-top"></div>
+      <div class="ch-line ch-bottom"></div>
+      <div class="ch-line ch-left"></div>
+      <div class="ch-line ch-right"></div>
+      <div class="ch-dot"></div>
+      <div id="hitmarker" class="hidden">
+        <span class="hm-arm hm-1"></span>
+        <span class="hm-arm hm-2"></span>
+        <span class="hm-arm hm-3"></span>
+        <span class="hm-arm hm-4"></span>
+      </div>
+    </div>
+
+    <!-- Floating Kill / Headshot Feed -->
+    <div id="kill-feed"></div>
+
+    <!-- Pointer Lock Prompt (when playing but pointer isn't locked yet) -->
+    <div id="lock-hint" class="hidden">
+      <span>CLIQUE NA TELA PARA TRAVAR A MIRA (FPS)</span>
+    </div>
+
+    <!-- HUD (In-Game) -->
+    <div id="hud" class="hidden">
+      <!-- Top Left: Player Vitals & Stamina -->
+      <div class="hud-panel hud-top-left">
+        <div class="player-vitals">
+          <div class="vitals-header">
+            <span class="player-tag p1-tag">SOBREVIVENTE</span>
+            <span class="hp-text" id="p1-hp-text">100 / 100</span>
+          </div>
+          <div class="bar-track hp-track">
+            <div class="bar-fill hp-fill" id="p1-hp-bar"></div>
+          </div>
+          <div class="stamina-row">
+            <span>STAMINA</span>
+            <span id="flashlight-status">🔦 ON [F]</span>
+          </div>
+          <div class="bar-track dash-track">
+            <div class="bar-fill dash-fill" id="p1-dash-bar"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Center: Wave & Boss Bar -->
+      <div class="hud-top-center">
+        <div class="wave-badge">
+          <span class="wave-label">ONDA</span>
+          <span class="wave-num" id="hud-wave">1</span>
+        </div>
+        <div class="wave-meta">
+          <span>Zumbis: <strong id="hud-zombies">0</strong></span>
+          <span class="sep">•</span>
+          <span>Abates: <strong id="hud-kills">0</strong></span>
+          <span class="sep">•</span>
+          <span>Headshots: <strong id="hud-headshots">0</strong></span>
+        </div>
+        <div id="boss-bar-container" class="hidden">
+          <div class="boss-title" id="boss-name">TITÃ ALFA</div>
+          <div class="bar-track boss-track">
+            <div class="bar-fill boss-fill" id="boss-hp-bar"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Right: Score, Cash, Controls -->
+      <div class="hud-panel hud-top-right">
+        <div class="stat-row">
+          <span class="stat-label">PONTOS</span>
+          <span class="stat-value" id="hud-score">0</span>
+        </div>
+        <div class="stat-row cash-row">
+          <span class="stat-label">SUCATA</span>
+          <span class="stat-value cash-val" id="hud-cash">$0</span>
+        </div>
+        <div class="hud-actions">
+          <button id="btn-mute" class="icon-btn" title="Silenciar áudio (M)">🔊</button>
+          <button id="btn-shop-open" class="icon-btn shop-pill" title="Abrir Loja (B)">🛒 Loja [B]</button>
+          <button id="btn-pause" class="icon-btn" title="Pausar (ESC / P)">⏸</button>
+        </div>
+      </div>
+
+      <!-- Bottom Left: Active Buffs & Combo -->
+      <div class="hud-bottom-left">
+        <div id="combo-badge" class="hidden">
+          <span id="combo-count">x2</span>
+          <span class="combo-label">COMBO</span>
+        </div>
+        <div id="buffs-container"></div>
+      </div>
+
+      <!-- Bottom Center: Weapon Bar -->
+      <div class="hud-bottom-center">
+        <div id="reload-bar-wrap" class="hidden">
+          <div class="reload-label">RECARREGANDO...</div>
+          <div class="bar-track reload-track">
+            <div class="bar-fill reload-fill" id="reload-bar-fill"></div>
+          </div>
+        </div>
+        <div id="weapon-slots"></div>
+        <div class="ammo-status">
+          <span id="hud-weapon-name">Pistola 9mm</span>
+          <span class="sep">|</span>
+          <span id="hud-ammo">12 / ∞</span>
+          <span class="sep">|</span>
+          <span class="grenade-info" title="Lançar Granada (G)">💣 <strong id="hud-grenades">2</strong> [G]</span>
+          <span class="sep">|</span>
+          <span class="turret-info" title="Posicionar Torreta (T)">🔫 <strong id="hud-turrets">0</strong> [T]</span>
+        </div>
+      </div>
+
+      <!-- Bottom Right: 2D Tactical Radar -->
+      <div class="radar-wrap">
+        <canvas id="radarCanvas" width="166" height="166"></canvas>
+        <div class="radar-label">RADAR</div>
+      </div>
+
+      <!-- Center Banner for Wave Announcements -->
+      <div id="banner-toast" class="hidden">
+        <div id="banner-title">ONDA 1</div>
+        <div id="banner-subtitle">SOBREVIVA À HORDA</div>
+      </div>
+    </div>
+
+    <!-- START SCREEN -->
+    <div id="start-screen" class="overlay">
+      <div class="modal-card start-card">
+        <div class="badge-top">FPS 3D LOCAL • WEBGL</div>
+        <h1 class="game-title">ZONA <span>MORTA 3D</span></h1>
+        <p class="subtitle">Sobrevivência zumbi em primeira pessoa: mire na cabeça, use sua lanterna na névoa, construa torretas e aguente as ondas.</p>
+
+        <div class="option-grid">
+          <div class="option-group">
+            <label>DIFICULDADE</label>
+            <div class="segmented" id="diff-selector">
+              <button class="seg-btn" data-diff="easy">Fácil</button>
+              <button class="seg-btn active" data-diff="normal">Normal</button>
+              <button class="seg-btn" data-diff="hard">Pesadelo</button>
+            </div>
+          </div>
+
+          <div class="option-group">
+            <label>SENSIBILIDADE DO MOUSE</label>
+            <div class="sens-box">
+              <input type="range" id="sens-slider" min="0.4" max="2.5" step="0.1" value="1.0" />
+              <span id="sens-value">1.0x</span>
+            </div>
+          </div>
+        </div>
+
+        <button id="btn-start" class="btn-primary btn-large">▶ INICIAR SOBREVIVÊNCIA 3D</button>
+
+        <div class="controls-box">
+          <div class="controls-col">
+            <h3>Movimento &amp; Combate</h3>
+            <ul>
+              <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Mover • <kbd>Shift</kbd> Correr • <kbd>Espaço</kbd> Pular</li>
+              <li><kbd>Mouse</kbd> Olhar 360° • <kbd>Clique Esq.</kbd> Atirar</li>
+              <li><kbd>Clique Dir.</kbd> Mirar (Zoom ADS)</li>
+              <li><kbd>R</kbd> Recarregar • <kbd>1</kbd>–<kbd>5</kbd> ou <kbd>Scroll</kbd> Armas</li>
+            </ul>
+          </div>
+          <div class="controls-col">
+            <h3>Equipamentos &amp; Dicas</h3>
+            <ul>
+              <li><kbd>G</kbd> Granada 3D • <kbd>T</kbd> Torreta Automática</li>
+              <li><kbd>F</kbd> Ligar/Desligar Lanterna • <kbd>B</kbd> Loja</li>
+              <li><kbd>ESC</kbd> / <kbd>P</kbd> Pausar • <kbd>M</kbd> Áudio</li>
+              <li>🎯 Tiros na <strong>cabeça</strong> causam <strong>2x de dano crítico</strong>!</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="records-bar">
+          <span>🏆 Recorde: <strong id="best-score">0</strong> pts</span>
+          <span>🌊 Maior Onda: <strong id="best-wave">0</strong></span>
+          <span>💀 Total Abates: <strong id="total-kills">0</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SHOP / UPGRADE MODAL -->
+    <div id="shop-modal" class="overlay hidden">
+      <div class="modal-card shop-card">
+        <div class="shop-header">
+          <div>
+            <h2>ARSENAL &amp; MELHORIAS</h2>
+            <p class="shop-sub">Compre novas armas 3D, munição, torretas e aprimoramentos.</p>
+          </div>
+          <div class="shop-cash-box">
+            <span>SUCATA DISPONÍVEL</span>
+            <strong id="shop-cash">$0</strong>
+          </div>
+        </div>
+
+        <div class="shop-sections">
+          <div class="shop-section">
+            <h3>🔫 Armas &amp; Munição</h3>
+            <div id="shop-weapons-list" class="shop-grid"></div>
+          </div>
+          <div class="shop-section">
+            <h3>⚡ Melhorias &amp; Equipamentos</h3>
+            <div id="shop-upgrades-list" class="shop-grid"></div>
+          </div>
+        </div>
+
+        <div class="shop-footer">
+          <button id="btn-shop-close" class="btn-primary">CONTINUAR COMBATE [B / ESC]</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAUSE MODAL -->
+    <div id="pause-modal" class="overlay hidden">
+      <div class="modal-card small-card">
+        <h2>JOGO PAUSADO</h2>
+        <p class="subtitle">Respire fundo. Os infectados continuam lá fora.</p>
+        <div class="btn-stack">
+          <button id="btn-resume" class="btn-primary">▶ CONTINUAR (TRAVAR MIRA)</button>
+          <button id="btn-pause-shop" class="btn-secondary">🛒 ABRIR LOJA [B]</button>
+          <button id="btn-restart-pause" class="btn-secondary">↻ REINICIAR</button>
+          <button id="btn-menu-pause" class="btn-danger">⬅ VOLTAR AO MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME OVER MODAL -->
+    <div id="gameover-modal" class="overlay hidden">
+      <div class="modal-card small-card gameover-card">
+        <div class="gameover-badge">VOCÊ CAIU</div>
+        <h2>FIM DE JOGO</h2>
+        <p id="gameover-record-msg" class="record-highlight hidden">🏆 NOVO RECORDE PESSOAL!</p>
+
+        <div class="stats-summary">
+          <div class="sum-item">
+            <span>Pontuação</span>
+            <strong id="go-score">0</strong>
+          </div>
+          <div class="sum-item">
+            <span>Onda Alcançada</span>
+            <strong id="go-wave">1</strong>
+          </div>
+          <div class="sum-item">
+            <span>Zumbis Abatidos</span>
+            <strong id="go-kills">0</strong>
+          </div>
+          <div class="sum-item">
+            <span>Headshots / Tempo</span>
+            <strong id="go-time">0 • 00:00</strong>
+          </div>
+        </div>
+
+        <div class="btn-stack">
+          <button id="btn-retry" class="btn-primary">↻ JOGAR NOVAMENTE</button>
+          <button id="btn-menu-go" class="btn-secondary">⬅ MENU PRINCIPAL</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="three.min.js"></script>
+  <script src="audio.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
