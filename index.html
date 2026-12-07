@@ -13,6 +13,7 @@
 
     <!-- Damage / Low-HP vignette overlay -->
     <div id="vignette"></div>
+    <div id="portal-flash"></div>
 
     <!-- FPS Crosshair & Hitmarker -->
     <div id="crosshair" class="hidden">
@@ -26,6 +27,18 @@
         <span class="hm-arm hm-2"></span>
         <span class="hm-arm hm-3"></span>
         <span class="hm-arm hm-4"></span>
+      </div>
+    </div>
+
+    <!-- ADS Optical Scope Overlay (for Rifle / Zoom ADS) -->
+    <div id="ads-scope" class="hidden">
+      <div class="scope-lens">
+        <div class="scope-h-line"></div>
+        <div class="scope-v-line"></div>
+        <div class="scope-center-dot"></div>
+        <div class="scope-ring"></div>
+        <div class="scope-ticks-h"></div>
+        <div class="scope-ticks-v"></div>
       </div>
     </div>
 
@@ -50,7 +63,7 @@
             <div class="bar-fill hp-fill" id="p1-hp-bar"></div>
           </div>
           <div class="stamina-row">
-            <span>STAMINA</span>
+            <span>STAMINA • <strong id="hud-speed">0.0 m/s</strong></span>
             <span id="flashlight-status">🔦 ON [F]</span>
           </div>
           <div class="bar-track dash-track">
@@ -62,7 +75,7 @@
       <!-- Top Center: Wave & Boss Bar -->
       <div class="hud-top-center">
         <div class="wave-badge">
-          <span class="wave-label">ONDA</span>
+          <span class="wave-label" id="hud-wave-label">ONDA</span>
           <span class="wave-num" id="hud-wave">1</span>
         </div>
         <div class="wave-meta">
@@ -77,6 +90,7 @@
           <div class="bar-track boss-track">
             <div class="bar-fill boss-fill" id="boss-hp-bar"></div>
           </div>
+          <div class="boss-phase" id="boss-phase">FASE 1</div>
         </div>
       </div>
 
@@ -108,6 +122,12 @@
 
       <!-- Bottom Center: Weapon Bar -->
       <div class="hud-bottom-center">
+        <div id="heat-bar-wrap" class="hidden">
+          <div class="heat-label" id="heat-bar-label">🌡️ CALOR MINIGUN: 0%</div>
+          <div class="bar-track heat-track">
+            <div class="bar-fill heat-fill" id="heat-bar-fill"></div>
+          </div>
+        </div>
         <div id="reload-bar-wrap" class="hidden">
           <div class="reload-label">RECARREGANDO...</div>
           <div class="bar-track reload-track">
@@ -126,16 +146,32 @@
         </div>
       </div>
 
-      <!-- Bottom Right: 2D Tactical Radar -->
+      <!-- Bottom Right: 2D Tactical Minimap -->
       <div class="radar-wrap">
-        <canvas id="radarCanvas" width="166" height="166"></canvas>
-        <div class="radar-label">RADAR</div>
+        <canvas id="radarCanvas" width="196" height="196"></canvas>
+        <div class="radar-label" id="minimap-label">MINIMAPA • RUAS</div>
       </div>
 
       <!-- Center Banner for Wave Announcements -->
       <div id="banner-toast" class="hidden">
         <div id="banner-title">ONDA 1</div>
         <div id="banner-subtitle">SOBREVIVA À HORDA</div>
+      </div>
+
+      <!-- Persistent Portal Objective Pill -->
+      <div id="portal-prompt" class="hidden"></div>
+
+      <!-- High-Climb Prompt & Click Time Event (QTE) Overlay -->
+      <div id="climb-prompt" class="hidden">🪜 <kbd>E</kbd> ESCALAR</div>
+      <div id="climb-qte" class="hidden">
+        <div class="qte-header">
+          <span id="qte-label">ESCALANDO (1/3) — CLIQUE NA ZONA VERDE!</span>
+          <span id="qte-misses"></span>
+        </div>
+        <div class="qte-track">
+          <div id="qte-zone"></div>
+          <div id="qte-cursor"></div>
+        </div>
       </div>
     </div>
 
@@ -147,6 +183,25 @@
         <p class="subtitle">Sobrevivência zumbi em primeira pessoa: mire na cabeça, use sua lanterna na névoa, construa torretas e aguente as ondas.</p>
 
         <div class="option-grid">
+          <div class="option-group option-full">
+            <label>MODO DE JOGO</label>
+            <div class="segmented" id="mode-selector">
+              <button class="seg-btn active" data-mode="story">📖 Modo História (Livro)</button>
+              <button class="seg-btn" data-mode="endless">♾️ Sobrevivência Infinita</button>
+              <button class="seg-btn" data-mode="test">🧪 Modo Teste ($∞)</button>
+            </div>
+            <div id="chapter-picker" class="chapter-picker"></div>
+            <div id="map-picker" class="chapter-picker hidden"></div>
+            <div id="test-auth-box" class="test-auth-box hidden">
+              <div class="test-auth-row">
+                <label for="test-pass-input">🔒 SENHA DO MODO TESTE</label>
+                <input type="password" id="test-pass-input" placeholder="Digite a senha..." autocomplete="off" />
+                <button type="button" id="btn-test-unlock" class="btn-secondary">Validar</button>
+              </div>
+              <div id="test-pass-msg" class="test-pass-msg"></div>
+            </div>
+          </div>
+
           <div class="option-group">
             <label>DIFICULDADE</label>
             <div class="segmented" id="diff-selector">
@@ -165,16 +220,17 @@
           </div>
         </div>
 
-        <button id="btn-start" class="btn-primary btn-large">▶ INICIAR SOBREVIVÊNCIA 3D</button>
+        <button id="btn-start" class="btn-primary btn-large">📖 ABRIR DIÁRIO DA HISTÓRIA</button>
 
         <div class="controls-box">
           <div class="controls-col">
             <h3>Movimento &amp; Combate</h3>
             <ul>
-              <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Mover • <kbd>Shift</kbd> Correr • <kbd>Espaço</kbd> Pular</li>
-              <li><kbd>Mouse</kbd> Olhar 360° • <kbd>Clique Esq.</kbd> Atirar</li>
-              <li><kbd>Clique Dir.</kbd> Mirar (Zoom ADS)</li>
-              <li><kbd>R</kbd> Recarregar • <kbd>1</kbd>–<kbd>5</kbd> ou <kbd>Scroll</kbd> Armas</li>
+              <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Mover • <kbd>Shift</kbd> Correr • <kbd>C</kbd>/<kbd>Ctrl</kbd> Slide</li>
+              <li><kbd>Espaço</kbd> Pular / Bhop (acumule velocidade no ar!)</li>
+              <li><kbd>Clique Dir.</kbd> ou <kbd>V</kbd> Mirar (ADS / Luneta)</li>
+              <li><kbd>R</kbd> Recarregar • <kbd>1</kbd>–<kbd>8</kbd> ou <kbd>Scroll</kbd> Armas</li>
+              <li><kbd>E</kbd> Escalar objetos altos (Click Time Event!)</li>
             </ul>
           </div>
           <div class="controls-col">
@@ -192,6 +248,60 @@
           <span>🏆 Recorde: <strong id="best-score">0</strong> pts</span>
           <span>🌊 Maior Onda: <strong id="best-wave">0</strong></span>
           <span>💀 Total Abates: <strong id="total-kills">0</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STORYBOOK MODAL (OPEN BOOK UI) -->
+    <div id="storybook-modal" class="overlay hidden">
+      <div class="book-cover">
+        <div class="book-spread" id="book-spread">
+          <!-- Left Page: Chapter Illustration & Briefing -->
+          <div class="book-page book-left">
+            <div class="book-ribbon" id="book-chapter-tag">CAPÍTULO I</div>
+            <h2 class="book-title" id="book-title">O Silêncio da Quarentena</h2>
+            <div class="book-location" id="book-location">📍 Ruas da Quarentena • 02:14</div>
+
+            <div class="book-illustration" id="book-illustration">
+              <div class="book-illus-icon" id="book-illus-icon">🏙️</div>
+              <div class="book-illus-caption" id="book-illus-caption">Setor 7 — Zona de Contenção</div>
+            </div>
+
+            <div class="book-objective-box">
+              <span class="book-obj-label">OBJETIVO DA FASE</span>
+              <p id="book-objective">Sobreviva às 2 ondas iniciais e alcance o portal de extração.</p>
+            </div>
+
+            <div class="book-page-num" id="book-page-left-num">Pág. 1</div>
+          </div>
+
+          <div class="book-spine"></div>
+
+          <!-- Right Page: Narrative Diary & Actions -->
+          <div class="book-page book-right">
+            <div class="book-journal-header">DIÁRIO DO SOBREVIVENTE</div>
+            <div class="book-story-body" id="book-story-text"></div>
+
+            <!-- Epilogue Victory Stats (shown only on finale) -->
+            <div id="book-victory-stats" class="book-victory-stats hidden">
+              <div><span>Pontuação Final</span><strong id="vic-score">0</strong></div>
+              <div><span>Abates Totais</span><strong id="vic-kills">0</strong></div>
+              <div><span>Headshots</span><strong id="vic-hs">0</strong></div>
+              <div><span>Tempo de Campanha</span><strong id="vic-time">00:00</strong></div>
+            </div>
+
+            <div class="book-actions">
+              <div class="book-nav-row">
+                <button id="btn-book-prev" class="book-btn-ghost hidden">◀ Página Anterior</button>
+                <button id="btn-book-shop" class="book-btn-amber hidden">🛒 Loja [B]</button>
+                <button id="btn-book-next" class="book-btn-ghost hidden">Próxima Página ▶</button>
+              </div>
+              <button id="btn-book-play" class="book-btn-primary">⚔️ INICIAR CAPÍTULO</button>
+              <button id="btn-book-menu" class="book-btn-link">⬅ Voltar ao Menu Principal</button>
+            </div>
+
+            <div class="book-page-num" id="book-page-right-num">Pág. 2</div>
+          </div>
         </div>
       </div>
     </div>

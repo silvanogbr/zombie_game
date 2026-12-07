@@ -100,6 +100,20 @@ class SoundEngine {
         this._noise(0.2, 420, 'lowpass', 0.3);
         this._tone('sine', 210, 55, 0.22, 0.26);
         break;
+      case 'barrett':
+        this._noise(0.36, 520, 'lowpass', 0.55);
+        this._noise(0.16, 1850, 'bandpass', 0.32);
+        this._tone('sawtooth', 140, 28, 0.32, 0.35);
+        this._tone('triangle', 680, 420, 0.05, 0.1, 0.22);
+        break;
+      case 'knife':
+        this._noise(0.1, 2400, 'highpass', 0.18);
+        this._tone('triangle', 620, 240, 0.08, 0.12);
+        break;
+      case 'minigun':
+        this._noise(0.05, 1900, 'bandpass', 0.18);
+        this._tone('sawtooth', 310, 92, 0.045, 0.13);
+        break;
       case 'turret':
         this._noise(0.045, 2800, 'highpass', 0.08);
         this._tone('square', 580, 220, 0.04, 0.05);
@@ -200,6 +214,66 @@ class SoundEngine {
     this._tone('sawtooth', 260, 180, 0.25, 0.18, 0);
     this._tone('sawtooth', 180, 120, 0.28, 0.18, 0.22);
     this._tone('sawtooth', 120, 55, 0.55, 0.22, 0.45);
+  }
+
+  playPortal() {
+    this.init();
+    if (this.muted || !this.ctx) return;
+    this._tone('sine', 220, 880, 0.45, 0.2, 0);
+    this._tone('triangle', 330, 1320, 0.45, 0.14, 0.06);
+    this._noise(0.4, 1400, 'bandpass', 0.18, 0);
+  }
+
+  playBossRoar() {
+    this.init();
+    if (this.muted || !this.ctx) return;
+    this._tone('sawtooth', 110, 48, 0.65, 0.28, 0);
+    this._tone('square', 85, 38, 0.6, 0.16, 0.05);
+    this._noise(0.55, 380, 'lowpass', 0.25, 0);
+  }
+
+  playBossSlam() {
+    this.init();
+    if (this.muted || !this.ctx) return;
+    this._noise(0.5, 220, 'lowpass', 0.5, 0);
+    this._tone('sine', 140, 28, 0.45, 0.4, 0);
+  }
+
+  playPageFlip() {
+    this.init();
+    if (this.muted || !this.ctx) return;
+    this._noise(0.16, 2600, 'bandpass', 0.16, 0);
+    this._tone('triangle', 320, 520, 0.08, 0.06, 0.02);
+  }
+
+  playVictory() {
+    this.init();
+    if (this.muted || !this.ctx) return;
+    this._tone('triangle', 392, 392, 0.18, 0.16, 0);
+    this._tone('triangle', 494, 494, 0.18, 0.16, 0.14);
+    this._tone('triangle', 587, 587, 0.2, 0.18, 0.28);
+    this._tone('triangle', 784, 784, 0.55, 0.22, 0.42);
+  }
+
+  playClimbGrab(step = 1) {
+    this.init();
+    if (this.muted || !this.ctx) return;
+    const base = 360 + step * 110;
+    this._noise(0.07, 1100, 'bandpass', 0.14);
+    this._tone('triangle', base, base * 1.35, 0.09, 0.16, 0);
+  }
+
+  playClimbFail() {
+    this.init();
+    if (this.muted || !this.ctx) return;
+    this._tone('sawtooth', 190, 85, 0.18, 0.18, 0);
+  }
+
+  playOverheat() {
+    this.init();
+    if (this.muted || !this.ctx) return;
+    this._noise(0.55, 2800, 'highpass', 0.28, 0);
+    this._tone('sawtooth', 480, 120, 0.25, 0.14, 0);
   }
 }
 
