@@ -275,6 +275,14 @@ class SoundEngine {
     this._noise(0.55, 2800, 'highpass', 0.28, 0);
     this._tone('sawtooth', 480, 120, 0.25, 0.14, 0);
   }
+
+  playBandage() {
+    this.init();
+    if (this.muted || !this.ctx) return;
+    this._noise(0.14, 1500, 'bandpass', 0.12, 0);
+    this._tone('sine', 440, 660, 0.14, 0.14, 0.02);
+    this._tone('triangle', 660, 880, 0.18, 0.12, 0.11);
+  }
 }
 
 window.soundEngine = new SoundEngine();

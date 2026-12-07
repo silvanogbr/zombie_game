@@ -851,8 +851,11 @@ html, body {
   width: min(1040px, 96vw);
   padding: 0;
   display: grid;
-  grid-template-columns: 380px 1fr;
-  overflow: hidden;
+  grid-template-columns: 390px 1fr;
+  align-items: stretch;
+  max-height: 92vh;
+  overflow-x: hidden;
+  overflow-y: auto;
   text-align: left;
   background: linear-gradient(145deg, rgba(16, 22, 33, 0.96), rgba(9, 13, 21, 0.98));
   border: 1px solid rgba(255, 255, 255, 0.14);
@@ -861,18 +864,24 @@ html, body {
 
 .cover-showcase {
   position: relative;
-  min-height: 560px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 460px;
   overflow: hidden;
   border-right: 1px solid rgba(255, 255, 255, 0.1);
   background: #070b12;
 }
 
 .cover-art {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 22%;
+  object-position: center 15%;
   display: block;
+  z-index: 0;
   transition: transform 0.6s ease;
 }
 
@@ -885,34 +894,37 @@ html, body {
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(6, 9, 15, 0.55) 0%,
-    rgba(6, 9, 15, 0.05) 38%,
-    rgba(6, 9, 15, 0.52) 66%,
-    rgba(7, 10, 17, 0.96) 100%
+    rgba(6, 9, 15, 0.38) 0%,
+    rgba(6, 9, 15, 0) 28%,
+    rgba(6, 9, 15, 0.14) 55%,
+    rgba(7, 10, 17, 0.92) 86%,
+    rgba(7, 10, 17, 0.98) 100%
   );
+  z-index: 1;
   pointer-events: none;
 }
 
 .cover-top-badges {
-  position: absolute;
-  top: 16px;
-  left: 16px;
-  right: 16px;
+  position: relative;
+  padding: 16px 18px 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
   z-index: 2;
 }
 
 .cover-top-badges .badge-top {
   margin-bottom: 0;
+  font-size: 0.68rem;
+  padding: 4px 10px;
   backdrop-filter: blur(6px);
   background: rgba(15, 23, 42, 0.72);
   border-color: rgba(239, 68, 68, 0.55);
 }
 
 .badge-edition {
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 900;
   letter-spacing: 0.12em;
   color: #7dd3fc;
@@ -924,30 +936,34 @@ html, body {
 }
 
 .cover-bottom-overlay {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 20px 22px 18px;
+  position: relative;
+  padding: 28px 20px 18px;
   z-index: 2;
 }
 
+.cover-showcase .game-title {
+  font-size: clamp(1.55rem, 2.3vw, 1.95rem);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  margin-bottom: 6px;
+}
+
 .cover-tagline {
-  font-size: 0.82rem;
-  line-height: 1.4;
+  font-size: 0.8rem;
+  line-height: 1.38;
   color: #cbd5e1;
-  margin-bottom: 14px;
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+  margin-bottom: 12px;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
 }
 
 .cover-bottom-overlay .records-bar {
   justify-content: space-between;
   gap: 8px;
-  background: rgba(9, 13, 21, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(9, 13, 21, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 10px;
   padding: 8px 12px;
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   backdrop-filter: blur(8px);
 }
 
@@ -958,20 +974,35 @@ html, body {
 }
 
 .cover-bottom-overlay .records-bar strong {
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   color: #fde68a;
 }
 
 .menu-panel {
-  padding: 24px 28px;
+  padding: 22px 26px;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  overflow-y: auto;
+}
+
+.menu-panel .option-grid {
+  gap: 11px;
+  margin-bottom: 14px;
+}
+
+.menu-panel .controls-box {
+  margin-bottom: 0;
+  padding: 11px 14px;
+  gap: 10px;
+}
+
+.menu-panel .controls-col ul {
+  gap: 4px;
+  font-size: 0.78rem;
 }
 
 .menu-panel-header {
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 .menu-eyebrow {
@@ -984,14 +1015,15 @@ html, body {
 }
 
 .menu-panel-header h2 {
-  font-size: 1.32rem;
+  font-size: 1.26rem;
   font-weight: 900;
   letter-spacing: 0.03em;
   color: #f8fafc;
 }
 
 .start-cta {
-  margin-bottom: 16px;
+  padding: 13px;
+  margin-bottom: 14px;
   position: relative;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.22);
@@ -1017,10 +1049,12 @@ html, body {
     overflow-y: auto;
   }
   .cover-showcase {
-    min-height: 240px;
-    max-height: 270px;
+    min-height: 290px;
     border-right: none;
     border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .cover-art {
+    object-position: center 22%;
   }
   .menu-panel {
     padding: 18px 20px;
@@ -1677,6 +1711,38 @@ kbd {
   padding: 1px 6px;
   margin: 0 3px;
   color: #fff;
+}
+
+#weapon-prompt {
+  position: absolute;
+  top: 63%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(251, 191, 36, 0.8);
+  color: #fef3c7;
+  font-size: 0.84rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 6px 16px;
+  border-radius: 999px;
+  box-shadow: 0 4px 18px rgba(245, 158, 11, 0.35);
+  z-index: 12;
+  pointer-events: none;
+}
+
+#weapon-prompt kbd {
+  display: inline-block;
+  background: rgba(245, 158, 11, 0.28);
+  border: 1px solid rgba(252, 211, 77, 0.8);
+  border-radius: 5px;
+  padding: 1px 6px;
+  margin: 0 3px;
+  color: #fff;
+}
+
+.bandage-info {
+  color: #86efac;
 }
 
 #climb-qte {

@@ -141,7 +141,9 @@
           <span id="hud-ammo">12 / ∞</span>
           <span class="sep">|</span>
           <span class="grenade-info" title="Lançar Granada (G)">💣 <strong id="hud-grenades">2</strong> [G]</span>
-          <span class="sep">|</span>
+          <span class="sep bandage-sep">|</span>
+          <span class="bandage-info" title="Usar Bandagem (H)">🩹 <strong id="hud-bandages">0</strong> [H]</span>
+          <span class="sep turret-sep">|</span>
           <span class="turret-info" title="Posicionar Torreta (T)">🔫 <strong id="hud-turrets">0</strong> [T]</span>
         </div>
       </div>
@@ -161,7 +163,8 @@
       <!-- Persistent Portal Objective Pill -->
       <div id="portal-prompt" class="hidden"></div>
 
-      <!-- High-Climb Prompt & Click Time Event (QTE) Overlay -->
+      <!-- Ground Weapon Interaction & High-Climb Prompt -->
+      <div id="weapon-prompt" class="hidden">🔄 <kbd>E</kbd> TROCAR ARMA</div>
       <div id="climb-prompt" class="hidden">🪜 <kbd>E</kbd> ESCALAR</div>
       <div id="climb-qte" class="hidden">
         <div class="qte-header">
@@ -248,17 +251,17 @@
             <div class="controls-col">
               <h3>Movimento &amp; Combate</h3>
               <ul>
-                <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Mover • <kbd>Shift</kbd> Correr • <kbd>C</kbd>/<kbd>Ctrl</kbd> Slide</li>
+                <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Mover • <kbd>Shift</kbd>/<kbd>Z</kbd> Correr • <kbd>C</kbd>/<kbd>Ctrl</kbd> Slide</li>
                 <li><kbd>Espaço</kbd> Pular / Bhop (acumule velocidade!)</li>
                 <li><kbd>Dir.</kbd>/<kbd>V</kbd> Mirar ADS • <kbd>R</kbd> Recarregar • <kbd>1</kbd>–<kbd>8</kbd> Armas</li>
-                <li><kbd>E</kbd> Escalar estruturas altas (Click Time Event)</li>
+                <li><kbd>E</kbd> Escalar / Trocar Arma no Chão</li>
               </ul>
             </div>
             <div class="controls-col">
               <h3>Equipamentos &amp; Dicas</h3>
               <ul>
-                <li><kbd>G</kbd> Granada 3D • <kbd>T</kbd> Torreta Automática</li>
-                <li><kbd>F</kbd> Lanterna • <kbd>B</kbd> Loja • <kbd>ESC</kbd>/<kbd>P</kbd> Pausar • <kbd>M</kbd> Som</li>
+                <li><kbd>H</kbd> Usar Bandagem • <kbd>G</kbd> Granada • <kbd>T</kbd> Torreta</li>
+                <li><kbd>F</kbd> Lanterna • <kbd>B</kbd> Loja (Infinito) • <kbd>ESC</kbd>/<kbd>P</kbd> Pausar</li>
                 <li>🎯 Tiros na <strong>cabeça</strong> dão <strong>2x crítico</strong>!</li>
                 <li>🦵 Atirar nas pernas deixa os zumbis mancos!</li>
               </ul>

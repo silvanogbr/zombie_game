@@ -34,12 +34,16 @@
     hudHeadshots: document.getElementById('hud-headshots'),
     hudScore: document.getElementById('hud-score'),
     hudCash: document.getElementById('hud-cash'),
+    hudCashRow: document.querySelector('.cash-row'),
+    btnShopOpen: document.getElementById('btn-shop-open'),
+    btnPauseShop: document.getElementById('btn-pause-shop'),
     bossBarContainer: document.getElementById('boss-bar-container'),
     bossName: document.getElementById('boss-name'),
     bossHpBar: document.getElementById('boss-hp-bar'),
     bossPhase: document.getElementById('boss-phase'),
     portalFlash: document.getElementById('portal-flash'),
     portalPrompt: document.getElementById('portal-prompt'),
+    weaponPrompt: document.getElementById('weapon-prompt'),
     climbPrompt: document.getElementById('climb-prompt'),
     climbQte: document.getElementById('climb-qte'),
     qteLabel: document.getElementById('qte-label'),
@@ -59,7 +63,12 @@
     hudWeaponName: document.getElementById('hud-weapon-name'),
     hudAmmo: document.getElementById('hud-ammo'),
     hudGrenades: document.getElementById('hud-grenades'),
+    hudBandages: document.getElementById('hud-bandages'),
+    bandageInfo: document.querySelector('.bandage-info'),
+    bandageSep: document.querySelector('.bandage-sep'),
     hudTurrets: document.getElementById('hud-turrets'),
+    turretInfo: document.querySelector('.turret-info'),
+    turretSep: document.querySelector('.turret-sep'),
     bannerToast: document.getElementById('banner-toast'),
     bannerTitle: document.getElementById('banner-title'),
     bannerSubtitle: document.getElementById('banner-subtitle'),
@@ -114,6 +123,7 @@
   const EYE_HEIGHT = 1.72;
   const STORAGE_KEY = 'zona_morta_3d_records_v1';
   const STORY_STORAGE_KEY = 'zona_morta_story_v1';
+  const STORY_STARS_KEY = 'zona_morta_story_stars_v1';
 
   const MAP_NAMES = [
     'Ruas da Quarentena',
@@ -124,110 +134,161 @@
   const STORY_CHAPTERS = [
     {
       roman: 'I',
-      shortName: 'Quarentena',
-      tag: 'CAPÍTULO I de IV',
-      title: 'O Silêncio da Quarentena',
-      location: '📍 Setor 7 • Ruas da Quarentena • 02:14',
-      icon: '🏙️',
+      shortName: 'Estação Central',
+      tag: 'FASE 1 de 4 • O COMETA VIOLETA',
+      title: 'Último Trem da Meia-Noite',
+      location: '📍 Estação Ferroviária Central • Plataforma 4 • 00:45',
+      icon: '🚆',
       theme: '',
-      caption: 'As sirenes silenciaram há três dias...',
-      objective: 'Sobreviva às 2 ondas nas ruas bloqueadas e alcance o portal de saída para o distrito industrial.',
+      caption: 'Um fragmento estelar caiu nos trilhos e parou a cidade...',
+      objective: 'Explore a plataforma e a bilheteria da estação e derrote o CHEFE: MAQUINISTA DE FERRO!',
       mapIndex: 0,
       inBossArena: false,
-      startCash: 80,
-      cashBonus: 180,
+      startCash: 100,
+      cashBonus: 200,
+      stageBoss: {
+        name: 'MAQUINISTA DE FERRO',
+        hp: 950,
+        speed: 3.4,
+        scale: 1.65,
+        radius: 1.08,
+        damage: 24,
+        cash: 260,
+        score: 1500,
+        skinColor: 0x64748b,
+        shirtColor: 0x1e3a8a,
+        eyeColor: 0x38bdf8,
+      },
       pages: [
         [
-          'Quando o perímetro do Setor 7 caiu, o asfalto ainda cheirava a pólvora e chuva. Fui o único do comboio a alcançar o cruzamento antes dos carros incendiados fecharem a avenida.',
-          'Sem sinal de rádio, restou apenas a lanterna presa ao cano da pistola e algumas caixas de suprimentos abandonadas. Se quiser viver até o amanhecer, preciso romper o cerco em direção ao Pátio Industrial.',
+          'Tudo começou quando um rastro violeta cortou o céu da meia-noite e apagou a rede elétrica da cidade. Na Estação Central, os dois últimos vagões do Expresso Noturno ficaram presos nos trilhos sob a neblina.',
+          'Dentro da bilheteria encontrei caixas de emergência e sinais de rádio apontando para o Porto ao norte. Antes de seguir, preciso liberar a plataforma.',
         ],
         [
-          'Os primeiros infectados já estão emergindo da névoa — andarilhos lentos e corredores famintos pelo som dos disparos. Lembre-se: suba nos carros e caixas se precisar ganhar tempo, e mire sempre na cabeça.',
+          'Explore a bilheteria e suba no teto dos vagões pelos caixotes de bagagem para ganhar visão. No fim da onda final, o Maquinista de Ferro guarda a saída!',
         ],
       ],
       waves: [
-        { count: 12, weights: { walker: 0.72, runner: 0.28 } },
-        { count: 17, weights: { walker: 0.52, runner: 0.36, brute: 0.12 } },
+        { count: 10, weights: { walker: 0.7, runner: 0.3 } },
+        { count: 9, weights: { walker: 0.5, runner: 0.38, brute: 0.12 }, stageBoss: true },
       ],
     },
     {
       roman: 'II',
-      shortName: 'Indústria',
-      tag: 'CAPÍTULO II de IV',
-      title: 'Névoa Tóxica',
-      location: '📍 Distrito Químico • Pátio Industrial • 03:05',
-      icon: '☣️',
+      shortName: 'Porto Noturno',
+      tag: 'FASE 2 de 4 • O COMETA VIOLETA',
+      title: 'Sinal nas Docas',
+      location: '📍 Porto dos Contêineres • Cais Norte • 02:15',
+      icon: '⚓',
       theme: 'theme-industrial',
-      caption: 'Os silos rachados espalharam uma mutação ácida...',
-      objective: 'Resista às 2 ondas de mutantes químicos entre os silos e entre no portal rumo à Base Militar.',
+      caption: 'O radar marítimo captou o brilho violeta entre os cargueiros...',
+      objective: 'Atravesse o labirinto de cargas do porto, explore o armazém e derrote o TITÃ DO CAIS!',
       mapIndex: 1,
       inBossArena: false,
-      startCash: 300,
-      cashBonus: 260,
+      startCash: 340,
+      cashBonus: 280,
+      stageBoss: {
+        name: 'TITÃ DO CAIS',
+        hp: 1550,
+        speed: 3.55,
+        scale: 1.85,
+        radius: 1.22,
+        damage: 30,
+        cash: 380,
+        score: 2500,
+        skinColor: 0x0d9488,
+        shirtColor: 0x7c2d12,
+        eyeColor: 0xfacc15,
+      },
       pages: [
         [
-          'Cruzei o portal de evacuação e o ar mudou na hora: pesado, esverdeado e metálico. Os antigos tanques químicos da usina foram rompidos durante a fuga, cobrindo o pátio com uma névoa espessa.',
-          'Encontrei anotações rasgadas de um engenheiro falando sobre um sinal de emergência vindo da Base Militar ao norte. Mas antes de chegar lá, terei que lidar com o que o veneno criou aqui dentro.',
+          'Seguindo a linha férrea até a baía, cheguei ao Porto dos Contêineres. O farol distante ainda varria o mar escuro enquanto guindastes amarelos rangiam ao vento.',
+          'Entre os corredores de aço e dentro do antigo escritório do cais há suprimentos preciosos escondidos — mas a névoa marinha trouxe criaturas ainda mais rápidas e resistentes.',
         ],
         [
-          'Cuidado com as Cuspideiras que atacam à distância e com os Explosivos inchados de gás tóxico — nunca deixe um deles morrer colado em você. Use a Loja [B] para reforçar seu arsenal.',
+          'Suba nos contêineres pelas caixas laterais para vigiar os corredores do porto e derrote o Titã do Cais para acessar a estrada da serra.',
         ],
       ],
       waves: [
-        { count: 16, weights: { walker: 0.35, runner: 0.3, spitter: 0.2, bloater: 0.15 } },
-        { count: 22, weights: { walker: 0.25, runner: 0.3, brute: 0.15, spitter: 0.16, bloater: 0.14 } },
+        { count: 12, weights: { walker: 0.4, runner: 0.32, spitter: 0.18, bloater: 0.1 } },
+        { count: 10, weights: { walker: 0.25, runner: 0.35, brute: 0.15, spitter: 0.15, bloater: 0.1 }, stageBoss: true },
       ],
     },
     {
       roman: 'III',
-      shortName: 'Base Militar',
-      tag: 'CAPÍTULO III de IV',
-      title: 'O Último Sinal',
-      location: '📍 Posto Avançado • Base Militar • 04:18',
-      icon: '🪖',
+      shortName: 'Observatório',
+      tag: 'FASE 3 de 4 • O COMETA VIOLETA',
+      title: 'Cúpula das Estrelas',
+      location: '📍 Serra Alta • Observatório Astronômico • 03:48',
+      icon: '🔭',
       theme: 'theme-military',
-      caption: 'Uma fenda roxa pulsa além dos caminhões blindados...',
-      objective: 'Aguente as 3 ondas do cerco militar para destravar a fenda dimensional do Titã Alfa.',
+      caption: 'Os telescópios apontam exatamente para a cratera do cometa...',
+      objective: 'Defenda o pátio e a cúpula do observatório e derrote a SENTINELA ESTELAR!',
       mapIndex: 2,
       inBossArena: false,
-      startCash: 650,
+      startCash: 700,
       cashBonus: 420,
+      stageBoss: {
+        name: 'SENTINELA ESTELAR',
+        hp: 2150,
+        speed: 3.65,
+        scale: 1.95,
+        radius: 1.3,
+        damage: 35,
+        cash: 520,
+        score: 3600,
+        skinColor: 0x6366f1,
+        shirtColor: 0x312e81,
+        eyeColor: 0xc084fc,
+      },
       pages: [
         [
-          'As luzes de emergência ainda giravam sobre os blindados da Base Militar. Não havia soldados vivos — apenas barricadas destruídas e um transmissor repetindo o mesmo alerta: "Ponto Zero rompido. A entidade está despertando".',
-          'Os registros mostram que toda a horda responde a um único espécime alfa escondido além de uma fenda anômala nos confins do complexo.',
+          'Subi a estrada da serra até o Observatório Astronômico. No centro da rotunda aberta, o console estelar ainda exibia a trajetória completa do Cometa Violeta e a localização da cratera principal.',
+          'Painéis solares cercam o pátio iluminado por luzes ciano. Entre na cúpula para garantir munição extra antes da última investida.',
         ],
         [
-          'Se eu sobreviver ao cerco desta base, o portal para o covil do Titã vai se abrir. Aproveite cada sucata para melhorar o dano, comprar granadas, torretas ou o Rifle / Barrett .50 antes do ato final.',
+          'Quando a Sentinela Estelar cair, o portal de energia se alinhará diretamente com a Cratera do Cometa para o ato final!',
         ],
       ],
       waves: [
-        { count: 18, weights: { walker: 0.28, runner: 0.34, brute: 0.14, spitter: 0.14, bloater: 0.1 } },
-        { count: 22, weights: { walker: 0.2, runner: 0.32, brute: 0.18, spitter: 0.16, bloater: 0.14 } },
-        { count: 26, weights: { walker: 0.16, runner: 0.32, brute: 0.2, spitter: 0.16, bloater: 0.16 } },
+        { count: 14, weights: { walker: 0.3, runner: 0.34, brute: 0.12, spitter: 0.14, bloater: 0.1 } },
+        { count: 11, weights: { runner: 0.4, brute: 0.22, spitter: 0.2, bloater: 0.18 }, stageBoss: true },
       ],
     },
     {
       roman: 'IV',
-      shortName: 'O Titã Alfa',
-      tag: 'CAPÍTULO IV — ATO FINAL',
-      title: 'Coração de Obsidiana',
-      location: '📍 Ponto Zero • Arena do Titã • 05:00',
-      icon: '👑',
+      shortName: 'Cratera Violeta',
+      tag: 'FASE 4 de 4 — ATO FINAL',
+      title: 'Núcleo do Cometa',
+      location: '📍 Cratera do Cometa Violeta • 05:00',
+      icon: '☄️',
       theme: 'theme-boss',
-      caption: 'O coliseu carmesim onde o pesadelo começou...',
-      objective: 'Derrote o TITÃ ALFA na arena final e atravesse o Portal do Amanhecer!',
+      caption: 'O cristal central pulsa entre pilares antigos de pedra...',
+      objective: 'Derrote o SOBERANO DO COMETA na cratera final e atravesse o Portal do Amanhecer!',
       mapIndex: 0,
       inBossArena: true,
-      startCash: 1150,
+      startCash: 1200,
       cashBonus: 1200,
+      stageBoss: {
+        name: 'SOBERANO DO COMETA',
+        hp: 3400,
+        speed: 3.7,
+        scale: 2.25,
+        radius: 1.48,
+        damage: 42,
+        cash: 900,
+        score: 6000,
+        skinColor: 0x7e22ce,
+        shirtColor: 0x3b0764,
+        eyeColor: 0xf43f5e,
+      },
       pages: [
         [
-          'Atravessei o vórtice roxo e o céu inteiro ficou cor de sangue. Pilares de obsidiana cercam uma arena antiga, e no centro dela um rugido faz o chão tremer sob minhas botas.',
-          'É ele: o Titã Alfa. Enorme, blindado pela infecção e cercado por energia sombria. Não existe mais retirada — só um de nós sai desta arena.',
+          'O portal me levou ao fundo da Cratera do Cometa. Ao redor das runas luminosas, seis pilares cercam o fragmento gigante que transformou a noite em pesadelo.',
+          'Diante do cristal ergue-se o Soberano do Cometa. Esta é a última página desta jornada: se ele cair, o sinal anômalo se dissipa para sempre.',
         ],
         [
-          'Use os seis pilares como cobertura contra as rajadas de orbes, salte com [Espaço] quando ele preparar a Onda Sísmica no chão e fique pronto para os lacaios quando ele entrar na Fase 2. Boa caçada, sobrevivente.',
+          'Use os pilares como cobertura contra as rajadas de energia, pule no momento da Onda Sísmica e mire na cabeça para fechar a campanha com 3 Estrelas!',
         ],
       ],
       waves: [{ bossOnly: true }],
@@ -236,16 +297,16 @@
 
   const STORY_EPILOGUE = {
     tag: 'EPÍLOGO • CAMPANHA CONCLUÍDA',
-    title: 'O Primeiro Amanhecer',
-    location: '📍 Além da Zona Morta • 06:02',
+    title: 'Céu Limpo ao Amanhecer',
+    location: '📍 Além da Cratera Violeta • 06:02',
     icon: '🌅',
     theme: 'theme-dawn',
-    caption: 'Com a queda do Titã, a névoa começa a dissipar...',
-    objective: 'Você sobreviveu à Zona Morta e completou o Modo História!',
+    caption: 'Com o núcleo estelar silenciado, o sol volta a nascer...',
+    objective: 'Você concluiu a campanha original de ZONA MORTA 3D!',
     pages: [
       [
-        'Quando o Titã Alfa caiu de joelhos pela última vez, o brilho carmesim do coliseu se partiu como vidro. Um portal dourado surgiu no centro das runas, trazendo a primeira brisa limpa em dias.',
-        'Do outro lado, o horizonte finalmente clareava. As ruas silenciosas ainda guardam perigos no Modo Infinito, mas esta página da história terminou com você de pé.',
+        'Quando o Soberano do Cometa perdeu a força, o cristal violeta no centro da cratera rachou e apagou em um clarão dourado. O ar pesado da noite deu lugar à brisa fresca da manhã.',
+        'Os trilhos da estação, o porto e o observatório ficaram para trás. Agora você pode repetir qualquer fase para buscar 3 Estrelas ou encarar o Modo Infinito!',
       ],
     ],
   };
@@ -277,7 +338,8 @@
       infinite: true,
       unlockCost: 0,
       ammoCost: 0,
-      ammoPack: 0,
+      ammoPack: 36,
+      startAmmo: 48,
       tracerColor: 0xfde047,
       desc: 'Arma confiável com munição reserva infinita.',
     },
@@ -298,12 +360,13 @@
       explosive: 0,
       recoilKick: 0.02,
       recoilPitch: 0.01,
-      range: 1.85,
+      range: 2.25,
       moveSpeedMult: 1.18,
       infinite: true,
       unlockCost: 0,
       ammoCost: 0,
-      ammoPack: 0,
+      ammoPack: 36,
+      startAmmo: 48,
       tracerColor: 0xe2e8f0,
       desc: 'Lâmina tática curta: corte letal bem de perto, +18% velocidade (sem lanterna).',
     },
@@ -572,11 +635,12 @@
   const hemiLight = new THREE.HemisphereLight(0x3a527a, 0x141923, 0.62);
   scene.add(hemiLight);
 
-  const moonLight = new THREE.DirectionalLight(0x8fb4ff, 0.55);
+  const moonLight = new THREE.DirectionalLight(0x8fb4ff, 0.62);
   moonLight.position.set(35, 55, -30);
   moonLight.castShadow = true;
-  moonLight.shadow.mapSize.width = 1024;
-  moonLight.shadow.mapSize.height = 1024;
+  moonLight.shadow.mapSize.width = 2048;
+  moonLight.shadow.mapSize.height = 2048;
+  moonLight.shadow.bias = -0.0005;
   moonLight.shadow.camera.near = 5;
   moonLight.shadow.camera.far = 150;
   const sd = 52;
@@ -585,6 +649,12 @@
   moonLight.shadow.camera.top = sd;
   moonLight.shadow.camera.bottom = -sd;
   scene.add(moonLight);
+  scene.add(moonLight.target);
+
+  // Back rim directional light for crisp 3D silhouettes
+  const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.36);
+  rimLight.position.set(-40, 26, 42);
+  scene.add(rimLight);
 
   // Player Tactical Flashlight attached to camera
   const flashlight = new THREE.SpotLight(0xfff4d6, 2.8, 46, Math.PI / 5.2, 0.5, 1.3);
@@ -751,22 +821,45 @@
 
   function makeSkylineTexture() {
     const c = document.createElement('canvas');
-    c.width = 128;
-    c.height = 256;
+    c.width = 512;
+    c.height = 512;
     const g = c.getContext('2d');
-    g.fillStyle = '#090e18';
-    g.fillRect(0, 0, 128, 256);
-    for (let y = 16; y < 244; y += 16) {
-      for (let x = 10; x < 118; x += 14) {
-        if (Math.random() < 0.34) {
-          g.fillStyle = Math.random() < 0.7 ? 'rgba(253, 224, 71, 0.45)' : 'rgba(56, 189, 248, 0.38)';
-          g.fillRect(x, y, 7, 9);
+    const grad = g.createLinearGradient(0, 0, 0, 512);
+    grad.addColorStop(0, '#0f172a');
+    grad.addColorStop(1, '#070b12');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 512, 512);
+
+    // Architectural concrete ribs & glass curtain bays
+    for (let y = 24; y < 488; y += 26) {
+      g.fillStyle = 'rgba(255,255,255,0.03)';
+      g.fillRect(0, y - 4, 512, 3);
+      for (let x = 20; x < 492; x += 28) {
+        if (Math.random() < 0.36) {
+          const warm = Math.random() < 0.65;
+          g.fillStyle = warm ? 'rgba(253, 224, 71, 0.42)' : 'rgba(56, 189, 248, 0.36)';
+          g.fillRect(x, y, 16, 14);
+          g.fillStyle = warm ? 'rgba(254, 240, 138, 0.2)' : 'rgba(125, 211, 252, 0.18)';
+          g.fillRect(x + 2, y + 2, 12, 10);
         } else {
-          g.fillStyle = 'rgba(255,255,255,0.03)';
-          g.fillRect(x, y, 7, 9);
+          g.fillStyle = 'rgba(15, 23, 42, 0.85)';
+          g.fillRect(x, y, 16, 14);
         }
       }
     }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    return tex;
+  }
+
+  function makeSurfaceBumpMap() {
+    const c = document.createElement('canvas');
+    c.width = 256;
+    c.height = 256;
+    const g = c.getContext('2d');
+    g.fillStyle = '#808080';
+    g.fillRect(0, 0, 256, 256);
     return new THREE.CanvasTexture(c);
   }
 
@@ -829,6 +922,7 @@
     return tex;
   }
 
+  const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 4);
   const textures = {
     asphalt: makeAsphaltTexture(),
     industrial: makeConcreteTexture('#1b2421', 'rgba(163, 230, 53, 0.08)'),
@@ -838,7 +932,29 @@
     container: makeContainerTexture(),
     skyline: makeSkylineTexture(),
     obsidian: makeObsidianTexture(),
+    bump: makeSurfaceBumpMap(),
   };
+  Object.values(textures).forEach((t) => { t.anisotropy = maxAniso; });
+
+  function addGradientSkyDome(horizonHex, zenithHex) {
+    const skyGeo = new THREE.SphereGeometry(156, 28, 16);
+    const posAttr = skyGeo.attributes.position;
+    const cHorizon = new THREE.Color(horizonHex);
+    const cZenith = new THREE.Color(zenithHex);
+    const colors = [];
+    for (let i = 0; i < posAttr.count; i++) {
+      const y = posAttr.getY(i);
+      const t = clamp((y + 10) / 140, 0, 1);
+      const col = cHorizon.clone().lerp(cZenith, Math.pow(t, 0.65));
+      colors.push(col.r, col.g, col.b);
+    }
+    skyGeo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    const dome = new THREE.Mesh(
+      skyGeo,
+      new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false })
+    );
+    worldGroup.add(dome);
+  }
 
   // ==================== BUILD 3D ARENA (3 ROTATING MAPS) ====================
   const worldGroup = new THREE.Group();
@@ -850,19 +966,11 @@
   let obstacleBoxes = [];   // { minX, maxX, minZ, maxZ, height, kind }
   let obstacleMeshes = [];  // meshes that block bullets
 
-  function buildArena3D(mapIndex = 0) {
-    // Clear previous static world
-    while (worldGroup.children.length > 0) {
-      worldGroup.remove(worldGroup.children[0]);
-    }
-    obstacleBoxes = [];
-    obstacleMeshes = [];
-
-    // Helper builders shared across all 3 maps
+  function createArenaBuilders() {
     function addCrateStack(x, z, w, h, d, tintHex = 0xffffff) {
       const mesh = new THREE.Mesh(
         new THREE.BoxGeometry(w, h, d),
-        new THREE.MeshStandardMaterial({ map: textures.crate, color: tintHex, roughness: 0.88 })
+        new THREE.MeshStandardMaterial({ map: textures.crate, color: tintHex, roughness: 0.85 })
       );
       mesh.position.set(x, h / 2, z);
       mesh.castShadow = true;
@@ -921,7 +1029,6 @@
       cabin.castShadow = true;
       group.add(cabin);
 
-      // Headlights & taillights
       const headMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
       const tailMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
       [-0.75, 0.75].forEach((oz) => {
@@ -933,7 +1040,6 @@
         group.add(tl);
       });
 
-      // Wheels
       [[-len * 0.3, -wid / 2], [len * 0.3, -wid / 2], [-len * 0.3, wid / 2], [len * 0.3, wid / 2]].forEach(([wx, wz]) => {
         const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.3, 12), wheelMat);
         wheel.rotation.x = Math.PI / 2;
@@ -944,13 +1050,11 @@
       worldGroup.add(group);
       obstacleMeshes.push(chassis, cabin);
 
-      // Two-tier climbable hitboxes: hood/bed (1.18m) + roof (1.87m)
       const isZ = Math.abs(Math.sin(rotY)) > 0.7;
       const hx = isZ ? wid / 2 + 0.05 : len / 2 + 0.05;
       const hz = isZ ? len / 2 + 0.05 : wid / 2 + 0.05;
       obstacleBoxes.push({ minX: x - hx, maxX: x + hx, minZ: z - hz, maxZ: z + hz, height: 1.18, kind: 'car' });
 
-      // Transform cabOffset into world space (rotation.y rotates +X toward -Z)
       const cosR = Math.cos(rotY);
       const sinR = Math.sin(rotY);
       const cx = x + cabOffset * cosR;
@@ -994,11 +1098,11 @@
       worldGroup.add(glow);
     }
 
-    function addAmbientDust(colorHex) {
+    function addAmbientDust(colorHex, halfX = ARENA_HALF, halfZ = ARENA_HALF) {
       const dustGeo = new THREE.BufferGeometry();
       const pts = [];
       for (let i = 0; i < 180; i++) {
-        pts.push(rand(-ARENA_HALF, ARENA_HALF), rand(0.4, 9.5), rand(-ARENA_HALF, ARENA_HALF));
+        pts.push(rand(-halfX, halfX), rand(0.4, 9.5), rand(-halfZ, halfZ));
       }
       dustGeo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
       const dust = new THREE.Points(
@@ -1030,44 +1134,6 @@
       obstacleBoxes.push({ minX: x - r, maxX: x + r, minZ: z - r, maxZ: z + r, height: h, kind: 'tank' });
     }
 
-    // Perimeter containment walls (shared structure, themed per map)
-    const wallH = 6.8;
-    const wallT = 2.0;
-    const span = ARENA_HALF * 2 + wallT;
-    const wallMat = new THREE.MeshStandardMaterial({ map: textures.wall, roughness: 0.85 });
-    [
-      { x: 0, z: -ARENA_HALF - wallT / 2, w: span, d: wallT },
-      { x: 0, z: ARENA_HALF + wallT / 2, w: span, d: wallT },
-      { x: -ARENA_HALF - wallT / 2, z: 0, w: wallT, d: span },
-      { x: ARENA_HALF + wallT / 2, z: 0, w: wallT, d: span },
-    ].forEach((w) => {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(w.w, wallH, w.d), wallMat);
-      m.position.set(w.x, wallH / 2, w.z);
-      m.receiveShadow = true;
-      worldGroup.add(m);
-      obstacleMeshes.push(m);
-    });
-
-    // Stars & distant silhouettes
-    const starGeo = new THREE.BufferGeometry();
-    const starPts = [];
-    for (let i = 0; i < 240; i++) {
-      const theta = Math.random() * Math.PI * 2;
-      const phi = Math.random() * Math.PI * 0.42;
-      const r = 135;
-      starPts.push(r * Math.sin(phi) * Math.cos(theta), r * Math.cos(phi) + 12, r * Math.sin(phi) * Math.sin(theta));
-    }
-    starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPts, 3));
-    worldGroup.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xcbd5e1, size: 0.9, fog: false })));
-
-    const moonColor = mapIndex === 1 ? 0xa3e635 : (mapIndex === 2 ? 0x93c5fd : 0xffd7c2);
-    const moon = new THREE.Mesh(
-      new THREE.SphereGeometry(7.5, 24, 24),
-      new THREE.MeshBasicMaterial({ color: moonColor, fog: false })
-    );
-    moon.position.set(55, 68, -95);
-    worldGroup.add(moon);
-
     const poleMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.6, roughness: 0.4 });
     function addLightPole(lx, lz, bulbHex, lightHex, intensity = 1.45) {
       const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.2, 7.2, 8), poleMat);
@@ -1093,9 +1159,107 @@
 
       const pt = new THREE.PointLight(lightHex, intensity, 34, 1.6);
       pt.position.set(bx, 6.7, lz);
-      worldGroup.add(pt);
+      const coneBeam = new THREE.Mesh(
+        new THREE.ConeGeometry(3.2, 6.9, 16, 1, true),
+        new THREE.MeshBasicMaterial({ color: bulbHex, transparent: true, opacity: 0.055, side: THREE.DoubleSide, depthWrite: false })
+      );
+      coneBeam.position.set(bx, 3.45, lz);
+      worldGroup.add(pt, coneBeam);
       obstacleBoxes.push({ minX: lx - 0.35, maxX: lx + 0.35, minZ: lz - 0.35, maxZ: lz + 0.35, height: 7.2, kind: 'pillar' });
     }
+
+    function addSkyStarsAndMoon(moonColor) {
+      const starGeo = new THREE.BufferGeometry();
+      const starPts = [];
+      for (let i = 0; i < 240; i++) {
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.random() * Math.PI * 0.42;
+        const r = 135;
+        starPts.push(r * Math.sin(phi) * Math.cos(theta), r * Math.cos(phi) + 12, r * Math.sin(phi) * Math.sin(theta));
+      }
+      starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPts, 3));
+      worldGroup.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xcbd5e1, size: 0.9, fog: false })));
+
+      const moon = new THREE.Mesh(
+        new THREE.SphereGeometry(7.5, 28, 28),
+        new THREE.MeshBasicMaterial({ color: moonColor, fog: false })
+      );
+      moon.position.set(55, 68, -95);
+      const moonHalo = new THREE.Mesh(
+        new THREE.SphereGeometry(11.5, 24, 24),
+        new THREE.MeshBasicMaterial({ color: moonColor, transparent: true, opacity: 0.14, fog: false })
+      );
+      moonHalo.position.copy(moon.position);
+      worldGroup.add(moon, moonHalo);
+    }
+
+    function addSolidBlock(x, z, w, h, d, mat, kind = 'pillar') {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      m.position.set(x, h / 2, z);
+      m.castShadow = true;
+      m.receiveShadow = true;
+      worldGroup.add(m);
+      obstacleMeshes.push(m);
+      obstacleBoxes.push({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2, height: h, kind });
+    }
+
+    return { addCrateStack, addBarrier, addCar, addContainer, addBeacon, addAmbientDust, addSilo, addLightPole, addSkyStarsAndMoon, addSolidBlock };
+  }
+
+  function buildArena3D(mapIndex = 0) {
+    // Clear previous static world
+    while (worldGroup.children.length > 0) {
+      worldGroup.remove(worldGroup.children[0]);
+    }
+    obstacleBoxes = [];
+    obstacleMeshes = [];
+    STORY_STAGE_SUPPLIES.length = 0;
+    if (config.mode === 'story') {
+      STORY_STAGE_SUPPLIES.push(
+        { x: -9, z: 17, kind: 'weapon', weaponId: 'rifle' },
+        { x: 9, z: 17, kind: 'weapon', weaponId: 'minigun' },
+        { x: -18, z: 2, kind: 'weapon', weaponId: 'launcher' },
+        { x: 0, z: 19, kind: 'bandage' },
+        { x: -19, z: -8, kind: 'bandage' },
+        { x: 19, z: -8, kind: 'ammo' },
+        { x: 18, z: 10, kind: 'ammo' }
+      );
+    }
+    state.storyRoute = false;
+    state.arenaBounds = { minX: -BOSS_ARENA_HALF, maxX: BOSS_ARENA_HALF, minZ: -BOSS_ARENA_HALF, maxZ: BOSS_ARENA_HALF };
+    state.storyRoute = false;
+    state.arenaBounds = { minX: -ARENA_HALF, maxX: ARENA_HALF, minZ: -ARENA_HALF, maxZ: ARENA_HALF };
+
+    const { addCrateStack, addBarrier, addCar, addContainer, addBeacon, addAmbientDust, addSilo, addLightPole, addSkyStarsAndMoon } = createArenaBuilders();
+
+    // Smooth atmospheric gradient sky dome
+    const skyColors = [
+      [0x132036, 0x04070e],
+      [0x0c2115, 0x030a06],
+      [0x181c2b, 0x05070c],
+    ][mapIndex] || [0x132036, 0x04070e];
+    addGradientSkyDome(skyColors[0], skyColors[1]);
+
+    // Perimeter containment walls (shared structure, themed per map)
+    const wallH = 6.8;
+    const wallT = 2.0;
+    const span = ARENA_HALF * 2 + wallT;
+    const wallMat = new THREE.MeshStandardMaterial({ map: textures.wall, roughness: 0.85 });
+    [
+      { x: 0, z: -ARENA_HALF - wallT / 2, w: span, d: wallT },
+      { x: 0, z: ARENA_HALF + wallT / 2, w: span, d: wallT },
+      { x: -ARENA_HALF - wallT / 2, z: 0, w: wallT, d: span },
+      { x: ARENA_HALF + wallT / 2, z: 0, w: wallT, d: span },
+    ].forEach((w) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w.w, wallH, w.d), wallMat);
+      m.position.set(w.x, wallH / 2, w.z);
+      m.receiveShadow = true;
+      worldGroup.add(m);
+      obstacleMeshes.push(m);
+    });
+
+    const moonColor = mapIndex === 1 ? 0xa3e635 : (mapIndex === 2 ? 0x93c5fd : 0xffd7c2);
+    addSkyStarsAndMoon(moonColor);
 
     worldGroup.userData.radarDish = null;
     worldGroup.userData.crystals = null;
@@ -1120,7 +1284,7 @@
 
       const floor = new THREE.Mesh(
         new THREE.PlaneGeometry(ARENA_HALF * 2 + 10, ARENA_HALF * 2 + 10),
-        new THREE.MeshStandardMaterial({ map: textures.asphalt, roughness: 0.88, metalness: 0.1 })
+        new THREE.MeshStandardMaterial({ map: textures.asphalt, roughness: 0.85, metalness: 0.12 })
       );
       floor.rotation.x = -Math.PI / 2;
       floor.receiveShadow = true;
@@ -1201,7 +1365,7 @@
 
       const floor = new THREE.Mesh(
         new THREE.PlaneGeometry(ARENA_HALF * 2 + 10, ARENA_HALF * 2 + 10),
-        new THREE.MeshStandardMaterial({ map: textures.industrial, roughness: 0.85, metalness: 0.18 })
+        new THREE.MeshStandardMaterial({ map: textures.industrial, roughness: 0.82, metalness: 0.2 })
       );
       floor.rotation.x = -Math.PI / 2;
       floor.receiveShadow = true;
@@ -1293,7 +1457,7 @@
 
       const floor = new THREE.Mesh(
         new THREE.PlaneGeometry(ARENA_HALF * 2 + 10, ARENA_HALF * 2 + 10),
-        new THREE.MeshStandardMaterial({ map: textures.military, roughness: 0.92, metalness: 0.08 })
+        new THREE.MeshStandardMaterial({ map: textures.military, roughness: 0.88, metalness: 0.1 })
       );
       floor.rotation.x = -Math.PI / 2;
       floor.receiveShadow = true;
@@ -1366,6 +1530,348 @@
     }
   }
 
+  const STORY_STAGE_SUPPLIES = [];
+
+  function buildStoryRoute3D(chapterIdx = 0) {
+    while (worldGroup.children.length > 0) {
+      worldGroup.remove(worldGroup.children[0]);
+    }
+    obstacleBoxes = [];
+    obstacleMeshes = [];
+    STORY_STAGE_SUPPLIES.length = 0;
+
+    const { addCrateStack, addBarrier, addCar, addContainer, addBeacon, addAmbientDust, addSilo, addLightPole, addSkyStarsAndMoon, addSolidBlock } = createArenaBuilders();
+
+    worldGroup.userData.radarDish = null;
+    worldGroup.userData.crystals = null;
+    worldGroup.userData.ambientDust = null;
+
+    // ==================== FASE 1: ESTAÇÃO FERROVIÁRIA CENTRAL ====================
+    if (chapterIdx === 0) {
+      const halfX = 24;
+      const halfZ = 34;
+      state.storyRoute = true;
+      state.arenaBounds = { minX: -halfX, maxX: halfX, minZ: -halfZ, maxZ: halfZ };
+
+      scene.background = new THREE.Color(0x070b14);
+      scene.fog = new THREE.FogExp2(0x090f1c, 0.02);
+      hemiLight.color.setHex(0x476594);
+      hemiLight.groundColor.setHex(0x111827);
+      hemiLight.intensity = 0.74;
+      moonLight.color.setHex(0x93c5fd);
+      moonLight.intensity = 0.64;
+
+      addGradientSkyDome(0x132036, 0x04070e);
+      addSkyStarsAndMoon(0xdbeafe);
+
+      // Station platform floor + recessed central steel rail bed
+      const floor = new THREE.Mesh(
+        new THREE.PlaneGeometry(halfX * 2 + 8, halfZ * 2 + 8),
+        new THREE.MeshStandardMaterial({ map: textures.asphalt, color: 0x334155, roughness: 0.85 })
+      );
+      floor.rotation.x = -Math.PI / 2;
+      floor.receiveShadow = true;
+      worldGroup.add(floor);
+      obstacleMeshes.push(floor);
+
+      const trackBed = new THREE.Mesh(
+        new THREE.PlaneGeometry(7.2, halfZ * 2),
+        new THREE.MeshStandardMaterial({ color: 0x1e1b18, roughness: 0.95 })
+      );
+      trackBed.rotation.x = -Math.PI / 2;
+      trackBed.position.y = 0.015;
+      worldGroup.add(trackBed);
+
+      const railMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.8, roughness: 0.3 });
+      const tieMat = new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.9 });
+      [-1.7, 1.7].forEach((rx) => {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, halfZ * 2), railMat);
+        rail.position.set(rx, 0.07, 0);
+        worldGroup.add(rail);
+      });
+      for (let tz = -31; tz <= 31; tz += 2.2) {
+        const tie = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.08, 0.45), tieMat);
+        tie.position.set(0, 0.04, tz);
+        worldGroup.add(tie);
+      }
+
+      // Station perimeter walls
+      const stWallMat = new THREE.MeshStandardMaterial({ map: textures.wall, roughness: 0.85 });
+      [
+        { x: 0, z: -halfZ - 0.8, w: halfX * 2 + 2, d: 1.6 },
+        { x: 0, z: halfZ + 0.8, w: halfX * 2 + 2, d: 1.6 },
+        { x: -halfX - 0.8, z: 0, w: 1.6, d: halfZ * 2 + 2 },
+        { x: halfX + 0.8, z: 0, w: 1.6, d: halfZ * 2 + 2 },
+      ].forEach((w) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(w.w, 6.2, w.d), stWallMat);
+        m.position.set(w.x, 3.1, w.z);
+        worldGroup.add(m);
+        obstacleMeshes.push(m);
+      });
+
+      // Two Parked Express Train Cars along the tracks (climbable via luggage crates!)
+      const trainMat = new THREE.MeshStandardMaterial({ map: textures.container, color: 0x1d4ed8, roughness: 0.5, metalness: 0.35 });
+      const trainRoofMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.7, metalness: 0.4 });
+      const winMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+      [-14, 10].forEach((cz) => {
+        addSolidBlock(0, cz, 3.6, 2.7, 13.5, trainMat, 'container');
+        const roof = new THREE.Mesh(new THREE.BoxGeometry(3.75, 0.25, 13.7), trainRoofMat);
+        roof.position.set(0, 2.75, cz);
+        worldGroup.add(roof);
+        for (let wz = cz - 4.5; wz <= cz + 4.5; wz += 3.0) {
+          const wStrip = new THREE.Mesh(new THREE.BoxGeometry(3.66, 0.65, 1.5), winMat);
+          wStrip.position.set(0, 1.65, wz);
+          worldGroup.add(wStrip);
+        }
+        addCrateStack(3.1, cz, 2.1, 1.65, 2.1);
+      });
+
+      // Enterable Ticket Control Booth on West platform (x: -23..-11, z: -10..10)
+      const boothMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.8 });
+      addSolidBlock(-11, -6.5, 1.2, 4.4, 7.0, boothMat, 'pillar');
+      addSolidBlock(-11, 6.5, 1.2, 4.4, 7.0, boothMat, 'pillar');
+      addSolidBlock(-17, -10, 12, 4.4, 1.2, boothMat, 'pillar');
+      addSolidBlock(-17, 10, 12, 4.4, 1.2, boothMat, 'pillar');
+      const boothRoof = new THREE.Mesh(new THREE.BoxGeometry(13.5, 0.4, 21), boothMat);
+      boothRoof.position.set(-17, 4.6, 0);
+      worldGroup.add(boothRoof);
+      const boothLight = new THREE.PointLight(0x38bdf8, 1.7, 20, 1.5);
+      boothLight.position.set(-17, 3.8, 0);
+      worldGroup.add(boothLight);
+
+      // Platform benches, barriers & luggage crates
+      addBarrier(11, -12, 1.2, 6.5, 0x475569, 0x38bdf8);
+      addBarrier(11, 12, 1.2, 6.5, 0x475569, 0x38bdf8);
+      addCrateStack(15, -24, 2.4, 1.65, 2.4);
+      addCrateStack(-15, -24, 2.4, 1.65, 2.4);
+      addCrateStack(15, 22, 2.4, 1.65, 2.4);
+
+      addLightPole(-18, 26, 0x38bdf8, 0x60a5fa, 1.5);
+      addLightPole(18, 26, 0xfde047, 0xfbbf24, 1.5);
+      addLightPole(-18, -26, 0xfde047, 0xfbbf24, 1.5);
+      addLightPole(18, -26, 0x38bdf8, 0x60a5fa, 1.5);
+      addAmbientDust(0x93c5fd, halfX, halfZ);
+
+      STORY_STAGE_SUPPLIES.push(
+        { x: 4.5, z: 20, kind: 'weapon', weaponId: 'pistol' },
+        { x: -17, z: 0, kind: 'weapon', weaponId: 'shotgun' },
+        { x: -6.5, z: -18, kind: 'weapon', weaponId: 'smg' },
+        { x: -19, z: -5, kind: 'bandage' },
+        { x: 18, z: 12, kind: 'ammo' },
+        { x: 18, z: -18, kind: 'bandage' },
+        { x: -10, z: 20, kind: 'ammo' }
+      );
+    }
+
+    // ==================== FASE 2: PORTO DOS CONTÊINERES ====================
+    else if (chapterIdx === 1) {
+      const halfX = 28;
+      const halfZ = 32;
+      state.storyRoute = true;
+      state.arenaBounds = { minX: -halfX, maxX: halfX, minZ: -halfZ, maxZ: halfZ };
+
+      scene.background = new THREE.Color(0x061018);
+      scene.fog = new THREE.FogExp2(0x081520, 0.018);
+      hemiLight.color.setHex(0x64748b);
+      hemiLight.groundColor.setHex(0x0f172a);
+      hemiLight.intensity = 0.74;
+      moonLight.color.setHex(0x93c5fd);
+      moonLight.intensity = 0.65;
+
+      addGradientSkyDome(0x142838, 0x040910);
+      addSkyStarsAndMoon(0xa3e635);
+
+      // Dark Ocean Water bordering the North & West pier edge
+      const ocean = new THREE.Mesh(
+        new THREE.PlaneGeometry(240, 240),
+        new THREE.MeshBasicMaterial({ color: 0x071a2b })
+      );
+      ocean.rotation.x = -Math.PI / 2;
+      ocean.position.y = -5.5;
+      worldGroup.add(ocean);
+
+      // Harbor Dock Deck
+      const floor = new THREE.Mesh(
+        new THREE.BoxGeometry(halfX * 2 + 4, 1.4, halfZ * 2 + 4),
+        new THREE.MeshStandardMaterial({ map: textures.industrial, roughness: 0.85, metalness: 0.16 })
+      );
+      floor.position.y = -0.7;
+      floor.receiveShadow = true;
+      worldGroup.add(floor);
+      obstacleMeshes.push(floor);
+
+      // Pier seawalls & barriers
+      const wallMat = new THREE.MeshStandardMaterial({ map: textures.wall, roughness: 0.85 });
+      [
+        { x: 0, z: -halfZ - 0.8, w: halfX * 2 + 2, h: 2.2, d: 1.6 },
+        { x: 0, z: halfZ + 0.8, w: halfX * 2 + 2, h: 5.5, d: 1.6 },
+        { x: -halfX - 0.8, z: 0, w: 1.6, h: 5.5, d: halfZ * 2 + 2 },
+        { x: halfX + 0.8, z: 0, w: 1.6, h: 5.5, d: halfZ * 2 + 2 },
+      ].forEach((w) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(w.w, w.h, w.d), wallMat);
+        m.position.set(w.x, w.h / 2, w.z);
+        worldGroup.add(m);
+        obstacleMeshes.push(m);
+      });
+
+      // Giant Yellow Harbor Gantry Crane arching over the north pier
+      const craneMat = new THREE.MeshStandardMaterial({ color: 0xca8a04, roughness: 0.55, metalness: 0.45 });
+      addSolidBlock(-16, -22, 2.2, 13, 2.2, craneMat, 'pillar');
+      addSolidBlock(16, -22, 2.2, 13, 2.2, craneMat, 'pillar');
+      const craneBeam = new THREE.Mesh(new THREE.BoxGeometry(36, 1.8, 2.6), craneMat);
+      craneBeam.position.set(0, 12.6, -22);
+      worldGroup.add(craneBeam);
+      addBeacon(-16, 13, -22, 0xfbbf24);
+      addBeacon(16, 13, -22, 0xfbbf24);
+
+      // Enterable Dock Office Warehouse (x: 13..27, z: 10..26)
+      const whMat = new THREE.MeshStandardMaterial({ map: textures.container, color: 0x475569, roughness: 0.7 });
+      addSolidBlock(13, 12.5, 1.0, 4.4, 5.0, whMat, 'pillar');
+      addSolidBlock(13, 23.5, 1.0, 4.4, 5.0, whMat, 'pillar');
+      addSolidBlock(20, 10, 14, 4.4, 1.0, whMat, 'pillar');
+      addSolidBlock(20, 26, 14, 4.4, 1.0, whMat, 'pillar');
+      const whRoof = new THREE.Mesh(new THREE.BoxGeometry(15, 0.4, 17), whMat);
+      whRoof.position.set(20, 4.6, 18);
+      worldGroup.add(whRoof);
+      const whLight = new THREE.PointLight(0xfbbf24, 1.6, 20, 1.5);
+      whLight.position.set(20, 3.8, 18);
+      worldGroup.add(whLight);
+
+      // Shipping Containers Maze + Dock Trucks + Crates
+      addContainer(-15, -4, 3.4, 8.5, 0x9a3412, true);
+      addContainer(0, -10, 8.2, 3.4, 0x1d4ed8, true);
+      addContainer(14, -6, 3.4, 8.5, 0x0d9488, true);
+      addContainer(-14, 14, 7.6, 3.4, 0x15803d, true);
+      addCar(-4, 6, Math.PI / 2, 0xca8a04, true);
+      addCar(6, 22, 0, 0x475569);
+      addCrateStack(0, 14, 2.6, 1.7, 2.6);
+      addBarrier(-8, -22, 6.0, 1.1, 0x334155, 0xf59e0b);
+      addBarrier(8, -22, 6.0, 1.1, 0x334155, 0xf59e0b);
+
+      addLightPole(-22, 24, 0xfde047, 0xf59e0b, 1.5);
+      addLightPole(22, -24, 0x38bdf8, 0x60a5fa, 1.5);
+      addLightPole(-22, -24, 0xa3e635, 0x84cc16, 1.5);
+      addAmbientDust(0x93c5fd, halfX, halfZ);
+
+      STORY_STAGE_SUPPLIES.push(
+        { x: -6, z: 17, kind: 'weapon', weaponId: 'smg' },
+        { x: 20, z: 18, kind: 'weapon', weaponId: 'rifle' },
+        { x: -20, z: -4, kind: 'weapon', weaponId: 'shotgun' },
+        { x: 22, z: 22, kind: 'bandage' },
+        { x: -19, z: 10, kind: 'ammo' },
+        { x: 0, z: -16, kind: 'bandage' },
+        { x: 8, z: -12, kind: 'fury' }
+      );
+    }
+
+    // ==================== FASE 3: OBSERVATÓRIO DA SERRA ====================
+    else {
+      const half = 28;
+      state.storyRoute = true;
+      state.arenaBounds = { minX: -half, maxX: half, minZ: -half, maxZ: half };
+
+      scene.background = new THREE.Color(0x0b0e1c);
+      scene.fog = new THREE.FogExp2(0x0e1224, 0.02);
+      hemiLight.color.setHex(0x6366f1);
+      hemiLight.groundColor.setHex(0x131624);
+      hemiLight.intensity = 0.76;
+      moonLight.color.setHex(0xc4b5fd);
+      moonLight.intensity = 0.68;
+
+      addGradientSkyDome(0x1e1b4b, 0x05060f);
+      addSkyStarsAndMoon(0xc4b5fd);
+
+      const floor = new THREE.Mesh(
+        new THREE.PlaneGeometry(half * 2 + 10, half * 2 + 10),
+        new THREE.MeshStandardMaterial({ map: textures.military, color: 0x94a3b8, roughness: 0.82 })
+      );
+      floor.rotation.x = -Math.PI / 2;
+      floor.receiveShadow = true;
+      worldGroup.add(floor);
+      obstacleMeshes.push(floor);
+
+      // Perimeter mountain research wall
+      const wallMat = new THREE.MeshStandardMaterial({ map: textures.wall, color: 0x64748b, roughness: 0.85 });
+      [
+        { x: 0, z: -half - 0.9, w: half * 2 + 2, d: 1.8 },
+        { x: 0, z: half + 0.9, w: half * 2 + 2, d: 1.8 },
+        { x: -half - 0.9, z: 0, w: 1.8, d: half * 2 + 2 },
+        { x: half + 0.9, z: 0, w: 1.8, d: half * 2 + 2 },
+      ].forEach((w) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(w.w, 6.2, w.d), wallMat);
+        m.position.set(w.x, 3.1, w.z);
+        worldGroup.add(m);
+        obstacleMeshes.push(m);
+      });
+
+      // Enterable Observatory Rotunda Hall (North plateau: x: -11..11, z: -26..-10)
+      const obsWallMat = new THREE.MeshStandardMaterial({ color: 0x312e81, roughness: 0.65, metalness: 0.25 });
+      addSolidBlock(-11, -18, 1.2, 5.2, 16, obsWallMat, 'pillar');
+      addSolidBlock(11, -18, 1.2, 5.2, 16, obsWallMat, 'pillar');
+      addSolidBlock(-7.5, -10, 7.0, 5.2, 1.2, obsWallMat, 'pillar');
+      addSolidBlock(7.5, -10, 7.0, 5.2, 1.2, obsWallMat, 'pillar');
+      addSolidBlock(0, -26, 22, 5.2, 1.2, obsWallMat, 'pillar');
+
+      const domeCap = new THREE.Mesh(
+        new THREE.SphereGeometry(11.2, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.45),
+        new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.65, roughness: 0.4, side: THREE.DoubleSide })
+      );
+      domeCap.position.set(0, 4.8, -18);
+      worldGroup.add(domeCap);
+
+      // Glowing Violet Star-Map Console + Crystal Shard inside the Observatory Dome!
+      const consoleBase = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.4, 1.8, 1.2, 12),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7 })
+      );
+      consoleBase.position.set(0, 0.6, -18);
+      const starShard = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.75, 0),
+        new THREE.MeshBasicMaterial({ color: 0xc084fc })
+      );
+      starShard.position.set(0, 2.3, -18);
+      const domeGlow = new THREE.PointLight(0xa855f7, 2.1, 24, 1.5);
+      domeGlow.position.set(0, 3.4, -18);
+      worldGroup.add(consoleBase, starShard, domeGlow);
+      obstacleBoxes.push({ minX: -1.6, maxX: 1.6, minZ: -19.6, maxZ: -16.4, height: 1.3, kind: 'crate' });
+
+      // Rotating communications radar dish on west wing
+      const radarBase = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.4, 10, 8), new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.6 }));
+      radarBase.position.set(-20, 5, -16);
+      worldGroup.add(radarBase);
+      const radarDish = new THREE.Mesh(new THREE.ConeGeometry(2.8, 1.6, 12, 1, true), new THREE.MeshStandardMaterial({ color: 0x94a3b8, side: THREE.DoubleSide, metalness: 0.7 }));
+      radarDish.position.set(-20, 10.6, -16);
+      radarDish.rotation.x = Math.PI * 0.35;
+      worldGroup.add(radarDish);
+      worldGroup.userData.radarDish = radarDish;
+
+      // Courtyard barriers, solar arrays & supply crates
+      const solarMat = new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.2, metalness: 0.8 });
+      [[-18, 6], [18, 6], [18, -14]].forEach(([sx, sz]) => {
+        addSolidBlock(sx, sz, 4.5, 1.5, 2.6, solarMat, 'crate');
+      });
+      addBarrier(-7, 6, 6.0, 1.1, 0x334155, 0x38bdf8);
+      addBarrier(7, 6, 6.0, 1.1, 0x334155, 0x38bdf8);
+      addCrateStack(0, 13, 2.6, 1.7, 2.6, 0xc4b5fd);
+      addCar(-16, 18, Math.PI / 2, 0x475569);
+      addCar(16, 18, Math.PI / 2, 0x312e81);
+
+      addLightPole(-20, 20, 0xc084fc, 0xa855f7, 1.5);
+      addLightPole(20, 20, 0x38bdf8, 0x60a5fa, 1.5);
+      addAmbientDust(0xc4b5fd, half, half);
+
+      STORY_STAGE_SUPPLIES.push(
+        { x: -9, z: 12, kind: 'weapon', weaponId: 'rifle' },
+        { x: 0, z: -14, kind: 'weapon', weaponId: 'launcher' },
+        { x: 21, z: -2, kind: 'weapon', weaponId: 'barrett' },
+        { x: -6, z: -18, kind: 'bandage' },
+        { x: 6, z: -18, kind: 'ammo' },
+        { x: -20, z: -4, kind: 'bandage' },
+        { x: 19, z: 12, kind: 'adrenaline' }
+      );
+    }
+  }
+
   function buildBossArena3D() {
     scene.background = new THREE.Color(0x14040a);
     scene.fog = new THREE.FogExp2(0x18050d, 0.023);
@@ -1380,12 +1886,28 @@
     }
     obstacleBoxes = [];
     obstacleMeshes = [];
+    STORY_STAGE_SUPPLIES.length = 0;
+    if (config.mode === 'story') {
+      STORY_STAGE_SUPPLIES.push(
+        { x: -9, z: 17, kind: 'weapon', weaponId: 'rifle' },
+        { x: 9, z: 17, kind: 'weapon', weaponId: 'minigun' },
+        { x: -18, z: 2, kind: 'weapon', weaponId: 'launcher' },
+        { x: 0, z: 19, kind: 'bandage' },
+        { x: -19, z: -8, kind: 'bandage' },
+        { x: 19, z: -8, kind: 'ammo' },
+        { x: 18, z: 10, kind: 'ammo' }
+      );
+    }
+    state.storyRoute = false;
+    state.arenaBounds = { minX: -BOSS_ARENA_HALF, maxX: BOSS_ARENA_HALF, minZ: -BOSS_ARENA_HALF, maxZ: BOSS_ARENA_HALF };
+
+    addGradientSkyDome(0x280814, 0x0b0206);
 
     // Obsidian veined floor
     const floorSize = BOSS_ARENA_HALF * 2 + 6;
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(floorSize, floorSize),
-      new THREE.MeshStandardMaterial({ map: textures.obsidian, roughness: 0.78, metalness: 0.25 })
+      new THREE.MeshStandardMaterial({ map: textures.obsidian, roughness: 0.72, metalness: 0.28 })
     );
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
@@ -1432,8 +1954,8 @@
       worldGroup.add(trim);
     });
 
-    // 6 Towering Obsidian Pillars + floating rotating rune crystals
-    const pillarMat = new THREE.MeshStandardMaterial({ color: 0x26172d, roughness: 0.72, metalness: 0.35 });
+    // 6 Towering Octagonal Fluted Obsidian Pillars + floating rotating rune crystals
+    const pillarMat = new THREE.MeshStandardMaterial({ color: 0x26172d, roughness: 0.65, metalness: 0.4 });
     const runeMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e });
     const crystals = [];
     const pillarRadius = 15.5;
@@ -2092,6 +2614,9 @@
     bookEpilogue: false,
     mapIndex: 0,
     inBossArena: false,
+    storyRoute: false,
+    arenaBounds: { minX: -ARENA_HALF, maxX: ARENA_HALF, minZ: -ARENA_HALF, maxZ: ARENA_HALF },
+    storyCheckpoint: null,
     portal: null,
     zombiesToSpawn: [],
     spawnCooldown: 0,
@@ -2106,9 +2631,15 @@
     bannerTimer: 0,
     grenades: 2,
     turretStock: 0,
+    bandages: 0,
+    bandageCooldown: 0,
+    storyFirearms: [],
+    lastFirearmId: null,
+    nearbyWeaponPickup: null,
+    lastAmmoPromptAt: -10,
     upgrades: { maxHp: 0, damage: 0, speed: 0, reload: 0 },
     unlockedWeapons: new Set(['pistol', 'knife']),
-    sharedAmmo: { shotgun: 0, smg: 0, rifle: 0, launcher: 0, barrett: 0, minigun: 0 },
+    sharedAmmo: { pistol: 0, shotgun: 0, smg: 0, rifle: 0, launcher: 0, barrett: 0, minigun: 0 },
     buffs: { fury: 0, adrenaline: 0 },
     climbTarget: null,
     climbQte: {
@@ -2135,6 +2666,11 @@
       vy: 0,
       vz: 0,
       onGround: true,
+      coyoteTimer: 0,
+      jumpBuffer: 0,
+      autoSprint: false,
+      wTapSprint: false,
+      lastWPressAt: -1000,
       crouching: false,
       slideTimer: 0,
       slideCooldown: 0,
@@ -2180,6 +2716,7 @@
   };
 
   const keys = {};
+  let shiftDown = false;
   const mouse = { left: false, right: false };
   const raycaster = new THREE.Raycaster();
 
@@ -2231,6 +2768,24 @@
     renderChapterPicker();
   }
 
+  function loadStoryStars() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORY_STARS_KEY) || '{}');
+      return typeof raw === 'object' && raw ? raw : {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function saveStoryStars(chapterIdx, stars) {
+    const map = loadStoryStars();
+    map[chapterIdx] = Math.max(map[chapterIdx] || 0, clamp(stars, 1, 3));
+    try {
+      localStorage.setItem(STORY_STARS_KEY, JSON.stringify(map));
+    } catch (_) {}
+    renderChapterPicker();
+  }
+
   function renderChapterPicker() {
     if (!ui.chapterPicker) return;
     const unlockedMax = loadUnlockedStoryChapter();
@@ -2265,12 +2820,15 @@
     }
 
     ui.chapterPicker.innerHTML = '';
+    const starsMap = loadStoryStars();
     STORY_CHAPTERS.forEach((ch, idx) => {
       const locked = idx > unlockedMax;
+      const earned = starsMap[idx] || 0;
+      const starStr = earned > 0 ? ' ' + '★'.repeat(earned) + '☆'.repeat(3 - earned) : '';
       const btn = document.createElement('button');
       btn.className = 'chap-pill' + (config.startChapter === idx ? ' active' : '');
       btn.disabled = locked;
-      btn.innerHTML = `<strong>CAP. ${ch.roman}</strong><span>${locked ? '🔒 Bloqueado' : ch.shortName}</span>`;
+      btn.innerHTML = `<strong>FASE ${idx + 1}${starStr}</strong><span>${locked ? '🔒 Bloqueado' : ch.shortName}</span>`;
       if (!locked) {
         btn.addEventListener('click', () => {
           config.startChapter = idx;
@@ -2288,6 +2846,12 @@
 
   function getCurrentWeapon() {
     return WEAPONS[state.player.weaponIndex] || WEAPONS[0];
+  }
+
+  function isWeaponInfinite(w) {
+    if (!w) return false;
+    if (w.melee) return true;
+    return config.mode !== 'story' && !!w.infinite;
   }
 
   function getDamageMult() {
@@ -2348,14 +2912,14 @@
   }
 
   /**
-   * Returns the lowest climbable obstacle (crates, cars, barriers <= 2.3m)
-   * currently blocking this entity horizontally above footY.
+   * Returns the lowest climbable obstacle (crates, cars, barriers, or containers from a step)
+   * currently within climb reach horizontally and up to 2.35m above footY.
    */
   function getBlockingClimbableObstacle(ent, footY) {
     let best = null;
-    const checkR = ent.radius + 0.18;
+    const checkR = ent.radius + 0.24;
     for (const b of obstacleBoxes) {
-      if (b.height > 2.3 || b.height <= footY + 0.12) continue;
+      if (b.height <= footY + 0.12 || b.height - footY > 2.35) continue;
       const closestX = clamp(ent.x, b.minX, b.maxX);
       const closestZ = clamp(ent.z, b.minZ, b.maxZ);
       const dx = ent.x - closestX;
@@ -2523,11 +3087,15 @@
         }
       }
     }
-    const lim = getArenaHalf() - ent.radius;
-    if (ent.x < -lim) { ent.x = -lim; if (isPlayer && ent.vx < 0) ent.vx = 0; }
-    if (ent.x > lim)  { ent.x = lim;  if (isPlayer && ent.vx > 0) ent.vx = 0; }
-    if (ent.z < -lim) { ent.z = -lim; if (isPlayer && ent.vz < 0) ent.vz = 0; }
-    if (ent.z > lim)  { ent.z = lim;  if (isPlayer && ent.vz > 0) ent.vz = 0; }
+    const b = state.arenaBounds || { minX: -getArenaHalf(), maxX: getArenaHalf(), minZ: -getArenaHalf(), maxZ: getArenaHalf() };
+    const minX = b.minX + ent.radius;
+    const maxX = b.maxX - ent.radius;
+    const minZ = b.minZ + ent.radius;
+    const maxZ = b.maxZ - ent.radius;
+    if (ent.x < minX) { ent.x = minX; if (isPlayer && ent.vx < 0) ent.vx = 0; }
+    if (ent.x > maxX) { ent.x = maxX; if (isPlayer && ent.vx > 0) ent.vx = 0; }
+    if (ent.z < minZ) { ent.z = minZ; if (isPlayer && ent.vz < 0) ent.vz = 0; }
+    if (ent.z > maxZ) { ent.z = maxZ; if (isPlayer && ent.vz > 0) ent.vz = 0; }
     return collided;
   }
 
@@ -2536,6 +3104,7 @@
       dynamicGroup.remove(dynamicGroup.children[0]);
     }
     state.portal = null;
+    state.storyCheckpoint = null;
     state.zombies = [];
     state.projectiles = [];
     state.grenades3D = [];
@@ -2547,15 +3116,32 @@
     state.tempLights = [];
   }
 
+  function getZombieEvolution(isBoss = false) {
+    let score = 0;
+    if (config.mode === 'story') {
+      score = state.storyChapter * 1.15 + state.storyWave * 0.35 + Math.min(1.6, state.time / 150);
+    } else {
+      score = (state.wave - 1) * 0.4 + Math.min(2.6, state.time / 120);
+    }
+    const tier = score >= 3.2 ? 4 : (score >= 2.1 ? 3 : (score >= 1.0 ? 2 : 1));
+    const hpMult = 1 + score * 0.36;
+    const speedMult = 1 + Math.min(0.45, score * 0.085);
+    const dmgMult = 1 + Math.min(1.25, score * 0.21);
+    const scaleMult = isBoss ? 1 : 1 + Math.min(0.15, score * 0.032);
+    return { score, tier, hpMult, speedMult, dmgMult, scaleMult };
+  }
+
   // ==================== 3D ZOMBIE MESH BUILDER ====================
   function createZombieMesh(def) {
     const group = new THREE.Group();
     const s = def.scale;
+    const tier = def.evoTier || 1;
+    const eyeHex = !def.isBoss && tier >= 4 ? 0xff2e63 : (!def.isBoss && tier === 3 ? 0xe879f9 : def.eyeColor);
 
     const skinMat = new THREE.MeshStandardMaterial({ color: def.skinColor, roughness: 0.85 });
     const shirtMat = new THREE.MeshStandardMaterial({ color: def.shirtColor, roughness: 0.9 });
     const pantsMat = new THREE.MeshStandardMaterial({ color: def.pantsColor, roughness: 0.9 });
-    const eyeMat = new THREE.MeshBasicMaterial({ color: def.eyeColor });
+    const eyeMat = new THREE.MeshBasicMaterial({ color: eyeHex });
     const stumpMat = new THREE.MeshStandardMaterial({ color: 0x7f1d1d, roughness: 0.7 });
 
     // Legs
@@ -2642,6 +3228,40 @@
       group.add(bossAura);
     }
 
+    // Evolved comet mutation crystals & shoulder plates (Tier 2+)
+    if (!def.isBoss && tier >= 2) {
+      const armorCol = tier >= 4 ? 0x581c87 : (tier === 3 ? 0x3b0764 : 0x475569);
+      const armorMat = new THREE.MeshStandardMaterial({ color: armorCol, roughness: 0.5, metalness: 0.35 });
+      const padL = new THREE.Mesh(new THREE.BoxGeometry(0.28 * s, 0.2 * s, 0.34 * s), armorMat);
+      padL.position.set(-(torsoW * 0.5 + 0.1 * s), 1.44 * s, 0.02 * s);
+      const padR = padL.clone();
+      padR.position.x = torsoW * 0.5 + 0.1 * s;
+      group.add(padL, padR);
+
+      if (tier >= 3) {
+        const shardCol = tier >= 4 ? 0xf43f5e : 0xa855f7;
+        const shardMat = new THREE.MeshStandardMaterial({
+          color: shardCol,
+          emissive: shardCol,
+          emissiveIntensity: tier >= 4 ? 0.8 : 0.55,
+          roughness: 0.25,
+        });
+        const spine1 = new THREE.Mesh(new THREE.BoxGeometry(0.14 * s, 0.34 * s, 0.14 * s), shardMat);
+        spine1.position.set(0, 1.38 * s, -0.22 * s);
+        spine1.rotation.x = -0.35;
+        group.add(spine1);
+        if (tier >= 4) {
+          const spine2 = new THREE.Mesh(new THREE.BoxGeometry(0.12 * s, 0.28 * s, 0.12 * s), shardMat);
+          spine2.position.set(-0.16 * s, 1.24 * s, -0.22 * s);
+          spine2.rotation.set(-0.3, 0, 0.28);
+          const spine3 = spine2.clone();
+          spine3.position.x = 0.16 * s;
+          spine3.rotation.z = -0.28;
+          group.add(spine2, spine3);
+        }
+      }
+    }
+
     // Bloater glowing toxic pustule
     if (def.explodesOnDeath) {
       const glow = new THREE.Mesh(
@@ -2660,12 +3280,13 @@
       stumps: { leftArm: leftArmStump, rightArm: rightArmStump, leftLeg: leftLegStump, rightLeg: rightLegStump, head: headStump },
       hitMeshes: [head, torso, leftArm, rightArm, leftLeg, rightLeg],
       materials: [skinMat, shirtMat],
-      colors: { skin: def.skinColor, shirt: def.shirtColor, pants: def.pantsColor, eye: def.eyeColor },
+      colors: { skin: def.skinColor, shirt: def.shirtColor, pants: def.pantsColor, eye: eyeHex },
     };
   }
 
   // ==================== START / RESET GAME ====================
   function resetPlayerAndRun(startingCash = 60) {
+    const isStory = config.mode === 'story';
     state.inBossArena = false;
     state.mapIndex = 0;
     state.time = 0;
@@ -2682,15 +3303,22 @@
     state.comboTimer = 0;
     state.hurtFlash = 0;
     state.hitmarkerTimer = 0;
-    state.grenades = 2;
+    state.grenades = isStory ? 1 : 2;
     state.turretStock = 0;
+    state.bandages = isStory ? 1 : 0;
+    state.bandageCooldown = 0;
+    state.storyFirearms = [];
+    state.lastFirearmId = null;
+    state.nearbyWeaponPickup = null;
+    state.lastAmmoPromptAt = -10;
     state.upgrades = { maxHp: 0, damage: 0, speed: 0, reload: 0 };
-    state.unlockedWeapons = new Set(['pistol', 'knife']);
-    state.sharedAmmo = { shotgun: 0, smg: 0, rifle: 0, launcher: 0, barrett: 0, minigun: 0 };
+    state.unlockedWeapons = isStory ? new Set(['knife']) : new Set(['pistol', 'knife']);
+    state.sharedAmmo = { pistol: 0, shotgun: 0, smg: 0, rifle: 0, launcher: 0, barrett: 0, minigun: 0 };
     state.buffs = { fury: 0, adrenaline: 0 };
     state.climbTarget = null;
     resetClimbQte();
     if (ui.climbPrompt) ui.climbPrompt.classList.add('hidden');
+    if (ui.weaponPrompt) ui.weaponPrompt.classList.add('hidden');
 
     const p = state.player;
     p.x = 0;
@@ -2700,6 +3328,9 @@
     p.vy = 0;
     p.vz = 0;
     p.onGround = true;
+    p.coyoteTimer = 0;
+    p.jumpBuffer = 0;
+    p.wTapSprint = false;
     p.crouching = false;
     p.slideTimer = 0;
     p.slideCooldown = 0;
@@ -2710,11 +3341,12 @@
     p.hp = 100;
     p.maxHp = 100;
     p.stamina = 100;
-    p.weaponIndex = 0;
+    const knifeIdx = Math.max(0, WEAPONS.findIndex((w) => w.id === 'knife'));
+    p.weaponIndex = isStory ? knifeIdx : 0;
     p.fireCooldown = 0;
     p.reloading = false;
     p.invulnTimer = 0.5;
-    p.flashlightOn = true;
+    p.flashlightOn = !isStory;
     p.ads = false;
     p.adsAlpha = 0;
     p.adsToggle = false;
@@ -2802,7 +3434,7 @@
     state.bookEpilogue = false;
 
     if (chap.inBossArena) buildBossArena3D();
-    else buildArena3D(chap.mapIndex);
+    else buildStoryRoute3D(startChap);
 
     ui.startScreen.classList.add('hidden');
     ui.pauseModal.classList.add('hidden');
@@ -2872,11 +3504,11 @@
       ui.btnBookPlay.textContent = '♾️ CONTINUAR NO MODO INFINITO';
     } else {
       ui.bookVictoryStats.classList.add('hidden');
-      const showShopBtn = state.cash >= 75;
+      const showShopBtn = config.mode !== 'story' && state.cash >= 75;
       ui.btnBookShop.classList.toggle('hidden', !showShopBtn);
       const isLastPage = state.bookPage === totalPages - 1;
       ui.btnBookPlay.textContent = isLastPage
-        ? (data.inBossArena ? '⚔️ ENFRENTAR O TITÃ ALFA' : `⚔️ INICIAR CAPÍTULO ${data.roman}`)
+        ? (data.inBossArena ? '⚔️ ENFRENTAR O SOBERANO' : `⚔️ INICIAR CAPÍTULO ${data.roman}`)
         : '⚔️ PULAR LEITURA E JOGAR';
     }
 
@@ -2889,6 +3521,7 @@
     if (state.bookEpilogue) {
       // Switch seamlessly into Endless Mode with current gear!
       config.mode = 'endless';
+      if (!state.unlockedWeapons.has('pistol')) state.unlockedWeapons.add('pistol');
       document.querySelectorAll('#mode-selector .seg-btn').forEach((b) => {
         b.classList.toggle('active', b.dataset.mode === 'endless');
       });
@@ -2916,12 +3549,12 @@
     state.inBossArena = !!chap.inBossArena;
     state.mapIndex = chap.mapIndex || 0;
     if (state.inBossArena) buildBossArena3D();
-    else buildArena3D(state.mapIndex);
+    else buildStoryRoute3D(state.storyChapter);
 
     const p = state.player;
     p.x = 0;
     p.y = 0;
-    p.z = state.inBossArena ? 22 : 0;
+    p.z = state.inBossArena ? 22 : (state.storyChapter === 0 ? 27 : (state.storyChapter === 1 ? 25 : (state.storyRoute ? 22 : 0)));
     p.vx = 0;
     p.vy = 0;
     p.vz = 0;
@@ -2929,6 +3562,11 @@
     p.yaw = 0;
     p.pitch = 0;
     p.invulnTimer = 1.5;
+
+    // Place curated story weapons, bandages & supplies (Estação, Porto, Observatório e Cratera)
+    if (config.mode === 'story' && STORY_STAGE_SUPPLIES.length > 0) {
+      STORY_STAGE_SUPPLIES.forEach((sup) => spawnWorldSupply3D(sup.x, sup.z, sup.kind, sup.weaponId || null));
+    }
 
     ui.storybookModal.classList.add('hidden');
     ui.hud.classList.remove('hidden');
@@ -2947,16 +3585,23 @@
   function startStoryWave(waveIdx) {
     const chap = STORY_CHAPTERS[state.storyChapter];
     state.storyWave = waveIdx;
-    state.wave = state.storyChapter * 3 + waveIdx + 1;
+    state.wave = state.storyChapter * 2 + waveIdx + 1;
     state.zombiesToSpawn = [];
 
     const waveDef = chap.waves[waveIdx];
     if (waveDef.bossOnly) {
       state.waveState = 'boss_fight';
-      spawnZombie('boss', 0, -10);
+      spawnZombie('boss', 0, -10, chap.stageBoss || null);
       window.soundEngine.playBossRoar();
-      showBanner(`CAPÍTULO ${chap.roman} — ${chap.title.toUpperCase()}`, 'DERROTE O TITÃ ALFA!', 3.8);
+      showBanner(`FASE ${state.storyChapter + 1} — ${chap.title.toUpperCase()}`, `DERROTE O ${(chap.stageBoss?.name || 'CHEFE').toUpperCase()}!`, 3.8);
       return;
+    }
+
+    if (waveDef.stageBoss && chap.stageBoss) {
+      const bossZ = state.storyChapter === 1 ? -22 : -18;
+      spawnZombie('boss', 0, bossZ, chap.stageBoss);
+      window.soundEngine.playBossRoar();
+      showBanner(`⚠️ CHEFE DA FASE: ${chap.stageBoss.name}!`, 'DERROTE O CHEFE PARA ABRIR O PORTAL DA FASE', 4.2);
     }
 
     state.waveState = 'spawning';
@@ -2976,10 +3621,12 @@
 
     state.spawnCooldown = 0.65;
     window.soundEngine.playWaveStart();
-    if (waveIdx === 0) {
-      showBanner(`CAPÍTULO ${chap.roman} — ${chap.title.toUpperCase()}`, `ONDA 1/${chap.waves.length} • ${chap.shortName.toUpperCase()}`, 3.6);
-    } else {
-      showBanner(`ONDA ${waveIdx + 1} / ${chap.waves.length}`, `${state.zombiesToSpawn.length} INFECTADOS A CAMINHO`, 2.8);
+    if (!waveDef.stageBoss) {
+      if (waveIdx === 0) {
+        showBanner(`FASE ${state.storyChapter + 1} — ${chap.title.toUpperCase()}`, `ONDA 1/${chap.waves.length} • EXPLORE O MAPA E ELIMINE OS ZUMBIS`, 3.6);
+      } else {
+        showBanner(`ONDA ${waveIdx + 1} / ${chap.waves.length}`, `${state.zombiesToSpawn.length} INFECTADOS SE APROXIMANDO`, 2.8);
+      }
     }
   }
 
@@ -2989,14 +3636,14 @@
     const nextChap = state.storyChapter + 1;
     unlockStoryChapter(nextChap);
     if (nextChap < STORY_CHAPTERS.length) config.startChapter = nextChap;
-    // Heal +35 HP between chapters as survival recovery
-    state.player.hp = Math.min(state.player.maxHp, state.player.hp + 35);
+    // Heal +25 HP between chapters as survival recovery (bandages carry over!)
+    state.player.hp = Math.min(state.player.maxHp, state.player.hp + 25);
     if (nextChap >= STORY_CHAPTERS.length) {
       openStoryEpilogue();
     } else {
       const chap = STORY_CHAPTERS[nextChap];
       if (chap.inBossArena) buildBossArena3D();
-      else buildArena3D(chap.mapIndex);
+      else buildStoryRoute3D(nextChap);
       openStoryBook(nextChap, false);
     }
   }
@@ -3009,6 +3656,9 @@
   }
 
   function requestLock() {
+    if (document.activeElement && typeof document.activeElement.blur === 'function') {
+      document.activeElement.blur();
+    }
     if (renderer.domElement && renderer.domElement.requestPointerLock) {
       try {
         renderer.domElement.requestPointerLock();
@@ -3225,23 +3875,92 @@
     }
   }
 
-  function spawnZombie(typeKey, forcedX = null, forcedZ = null) {
-    const def = ZOMBIE_TYPES[typeKey];
+  function spawnStoryCheckpoint(x, z, label = 'PONTO DE CONTROLE') {
+    if (state.storyCheckpoint && state.storyCheckpoint.group) {
+      dynamicGroup.remove(state.storyCheckpoint.group);
+    }
+    const group = new THREE.Group();
+    group.position.set(x, 0, z);
+
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(2.6, 3.2, 32),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.78 })
+    );
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.05;
+
+    const beam = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.1, 1.8, 12, 16, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.2, side: THREE.DoubleSide })
+    );
+    beam.position.y = 6;
+
+    const marker = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.65, 0),
+      new THREE.MeshBasicMaterial({ color: 0x7dd3fc })
+    );
+    marker.position.y = 2.4;
+
+    group.add(ring, beam, marker);
+    dynamicGroup.add(group);
+    state.storyCheckpoint = { x, z, radius: 3.8, group, ring, beam, marker, label };
+  }
+
+  function updateStoryCheckpoint(dt) {
+    const cp = state.storyCheckpoint;
+    if (!cp) return;
+    cp.marker.rotation.y += dt * 2.4;
+    cp.marker.position.y = 2.4 + Math.sin(state.time * 3.5) * 0.25;
+    cp.beam.rotation.y += dt * 1.1;
+
+    const d = Math.hypot(state.player.x - cp.x, state.player.z - cp.z);
+    if (d <= cp.radius) {
+      dynamicGroup.remove(cp.group);
+      state.storyCheckpoint = null;
+      state.cash += 75;
+      state.player.hp = Math.min(state.player.maxHp, state.player.hp + 15);
+      window.soundEngine.playPickup();
+      pushFeed('📍 PONTO DE CONTROLE! +$75 • +15 HP', '#38bdf8');
+      startStoryWave(state.storyWave + 1);
+    }
+  }
+
+  function spawnZombie(typeKey, forcedX = null, forcedZ = null, bossOverride = null) {
+    const baseDef = ZOMBIE_TYPES[typeKey];
+    const evo = getZombieEvolution(!!(bossOverride || baseDef.isBoss));
+    const rawDef = bossOverride ? { ...baseDef, ...bossOverride } : baseDef;
+    const def = {
+      ...rawDef,
+      scale: rawDef.scale * evo.scaleMult,
+      radius: rawDef.radius * evo.scaleMult,
+      evoTier: evo.tier,
+    };
     const diff = DIFFICULTIES[config.difficulty];
-    const waveScale = 1 + (state.wave - 1) * 0.17;
 
     let x = forcedX;
     let z = forcedZ;
     if (x === null || z === null) {
-      const edge = getArenaHalf() - 3;
-      for (let tries = 0; tries < 12; tries++) {
-        const side = randInt(0, 3);
-        if (side === 0) { x = rand(-edge, edge); z = -edge; }
-        else if (side === 1) { x = edge; z = rand(-edge, edge); }
-        else if (side === 2) { x = rand(-edge, edge); z = edge; }
-        else { x = -edge; z = rand(-edge, edge); }
+      if (state.storyRoute) {
+        const b = state.arenaBounds;
+        for (let tries = 0; tries < 14; tries++) {
+          const side = randInt(0, 3);
+          if (side === 0) { x = rand(b.minX + 3, b.maxX - 3); z = b.minZ + 3; }
+          else if (side === 1) { x = b.maxX - 3; z = rand(b.minZ + 3, b.maxZ - 3); }
+          else if (side === 2) { x = rand(b.minX + 3, b.maxX - 3); z = b.maxZ - 3; }
+          else { x = b.minX + 3; z = rand(b.minZ + 3, b.maxZ - 3); }
+          if (Math.hypot(x - state.player.x, z - state.player.z) > 13) break;
+        }
+      } else {
+        const edge = getArenaHalf() - 3;
+        for (let tries = 0; tries < 12; tries++) {
+          const side = randInt(0, 3);
+          if (side === 0) { x = rand(-edge, edge); z = -edge; }
+          else if (side === 1) { x = edge; z = rand(-edge, edge); }
+          else if (side === 2) { x = rand(-edge, edge); z = edge; }
+          else { x = -edge; z = rand(-edge, edge); }
 
-        if (Math.hypot(x - state.player.x, z - state.player.z) > 14) break;
+          if (Math.hypot(x - state.player.x, z - state.player.z) > 14) break;
+        }
       }
     }
 
@@ -3249,10 +3968,14 @@
     built.group.position.set(x, 0, z);
     dynamicGroup.add(built.group);
 
-    const maxHp = Math.round(def.hp * diff.hpMult * waveScale);
+    const maxHp = bossOverride
+      ? Math.round(bossOverride.hp * diff.hpMult)
+      : Math.round(def.hp * diff.hpMult * evo.hpMult);
+    const tierTags = ['', '', ' (Evoluído)', ' (Mutante)', ' (Ápice)'];
     const zombie = {
       type: typeKey,
-      name: def.name,
+      name: def.isBoss ? def.name : `${def.name}${tierTags[evo.tier] || ''}`,
+      evoTier: evo.tier,
       x,
       y: 0,
       z,
@@ -3263,9 +3986,13 @@
       scale: def.scale,
       hp: maxHp,
       maxHp,
-      speed: def.speed * diff.speedMult * (1 + Math.min(0.48, (state.wave - 1) * 0.028)),
-      damage: Math.round(def.damage * diff.dmgMult),
-      score: def.score,
+      speed: bossOverride
+        ? def.speed * diff.speedMult
+        : def.speed * diff.speedMult * evo.speedMult,
+      damage: bossOverride
+        ? Math.round(def.damage * diff.dmgMult)
+        : Math.round(def.damage * diff.dmgMult * evo.dmgMult),
+      score: Math.round(def.score * (def.isBoss ? 1 : 1 + (evo.tier - 1) * 0.25)),
       cash: Math.round(def.cash * diff.cashMult),
       ranged: !!def.ranged,
       explodesOnDeath: !!def.explodesOnDeath,
@@ -3299,6 +4026,8 @@
       stride: rand(0, Math.PI * 2),
       steerDir: Math.random() < 0.5 ? 1 : -1,
     };
+    if (state.storyRoute) resolveXZObstacles(zombie, 0);
+    built.group.position.set(zombie.x, 0, zombie.z);
 
     const partNames = ['head', 'torso', 'leftArm', 'rightArm', 'leftLeg', 'rightLeg'];
     built.hitMeshes.forEach((m, idx) => {
@@ -3499,7 +4228,7 @@
     const p = state.player;
     const w = getCurrentWeapon();
     if (w.melee || p.reloading || p.mags[w.id] >= w.magSize) return;
-    if (!w.infinite && state.sharedAmmo[w.id] <= 0) {
+    if (!isWeaponInfinite(w) && (state.sharedAmmo[w.id] || 0) <= 0) {
       window.soundEngine.playEmpty();
       pushFeed('SEM MUNIÇÃO!', '#ef4444');
       return;
@@ -3514,10 +4243,10 @@
     const p = state.player;
     const w = getCurrentWeapon();
     const need = w.magSize - p.mags[w.id];
-    if (w.infinite) {
+    if (isWeaponInfinite(w)) {
       p.mags[w.id] = w.magSize;
     } else {
-      const take = Math.min(need, state.sharedAmmo[w.id]);
+      const take = Math.min(need, state.sharedAmmo[w.id] || 0);
       p.mags[w.id] += take;
       state.sharedAmmo[w.id] -= take;
     }
@@ -3890,7 +4619,7 @@
       triggerExplosion3D(new THREE.Vector3(z.x, 1.0, z.z), 6.2, 140, true);
     }
 
-    const dropChance = z.isBoss ? 1.0 : 0.18;
+    const dropChance = z.isBoss ? 1.0 : (config.mode === 'story' ? 0.1 : 0.18);
     if (Math.random() < dropChance) {
       spawnPickup3D(z.x, z.z, z.isBoss);
     }
@@ -3917,10 +4646,14 @@
 
       if (config.mode === 'story') {
         state.waveState = 'portal_return';
+        const p = state.player;
+        const stars = 1 + (p.hp >= p.maxHp * 0.5 ? 1 : 0) + (p.hp >= p.maxHp * 0.75 && state.headshots >= 3 ? 1 : 0);
+        saveStoryStars(state.storyChapter, stars);
+        const starLabel = '★'.repeat(stars) + '☆'.repeat(3 - stars);
         spawnPortal(0, 0, 'story_victory');
         window.soundEngine.playVictory();
         pushFeed(`🏆 RECOMPENSA DO CHEFE: +$${bossBonus + z.cash} SUCATA!`, '#fde047');
-        showBanner('TITÃ ALFA DERROTADO!', 'COLETE OS ITENS E ENTRE NO PORTAL DO AMANHECER!', 5.0);
+        showBanner(`SOBERANO DO COMETA DERROTADO! ${starLabel}`, 'COLETE OS ITENS E ENTRE NO PORTAL DO AMANHECER!', 5.0);
       } else {
         state.waveState = 'portal_return';
         spawnPortal(0, 0, 'return');
@@ -3931,10 +4664,106 @@
     }
   }
 
+  const WEAPON_PICKUP_COLORS = {
+    pistol: 0xfde047,
+    shotgun: 0xfb923c,
+    smg: 0x38bdf8,
+    rifle: 0xa3e635,
+    launcher: 0xf43f5e,
+    barrett: 0xf97316,
+    minigun: 0xfbbf24,
+  };
+
+  function createGroundWeaponMesh(weaponId) {
+    const col = WEAPON_PICKUP_COLORS[weaponId] || 0xfde047;
+    const grp = new THREE.Group();
+
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(0.55, 0.74, 24),
+      new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide, transparent: true, opacity: 0.72 })
+    );
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = -0.48;
+    grp.add(ring);
+
+    const metalMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.8 });
+    const accentMat = new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.55, roughness: 0.3 });
+
+    const isHeavy = weaponId === 'launcher' || weaponId === 'barrett' || weaponId === 'minigun';
+    const bodyLen = weaponId === 'pistol' ? 0.42 : (isHeavy ? 1.05 : 0.78);
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, bodyLen), metalMat);
+    const accent = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.05, bodyLen * 0.65), accentMat);
+    accent.position.y = 0.09;
+    const barrel = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, bodyLen * 0.55), metalMat);
+    barrel.position.set(0, 0.03, -bodyLen * 0.58);
+    const grip = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.18, 0.12), metalMat);
+    grip.position.set(0, -0.14, bodyLen * 0.24);
+    grip.rotation.x = 0.25;
+    grp.add(body, accent, barrel, grip);
+
+    if (weaponId === 'minigun' || weaponId === 'launcher') {
+      const drum = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.22, 0.22), accentMat);
+      drum.position.set(0, -0.05, -0.05);
+      grp.add(drum);
+    }
+
+    const glow = new THREE.PointLight(col, 0.9, 5.5, 1.8);
+    glow.position.y = 0.15;
+    grp.add(glow);
+    return grp;
+  }
+
+  function createBandageMesh() {
+    const grp = new THREE.Group();
+    const wrap = new THREE.Mesh(
+      new THREE.BoxGeometry(0.62, 0.32, 0.44),
+      new THREE.MeshStandardMaterial({ color: 0xf8fafc, emissive: 0x22c55e, emissiveIntensity: 0.22, roughness: 0.45 })
+    );
+    const crossMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+    const crossA = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.06, 0.09), crossMat);
+    crossA.position.y = 0.17;
+    const crossB = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.06, 0.26), crossMat);
+    crossB.position.y = 0.17;
+    grp.add(wrap, crossA, crossB);
+    return grp;
+  }
+
+  function spawnWorldSupply3D(x, z, kind, weaponId = null) {
+    if (kind === 'weapon' && weaponId) {
+      const mesh = createGroundWeaponMesh(weaponId);
+      mesh.position.set(x, 0.58, z);
+      dynamicGroup.add(mesh);
+      state.pickups.push({ mesh, x, z, kind: 'weapon', weaponId, savedMag: null, savedAmmo: null, life: 999, phase: rand(0, Math.PI * 2) });
+      return;
+    }
+
+    let mesh;
+    if (kind === 'bandage') {
+      mesh = createBandageMesh();
+    } else {
+      const palette = { medkit: 0x22c55e, ammo: 0x38bdf8, cash: 0xf59e0b, fury: 0xf97316, adrenaline: 0xa855f7 };
+      const col = palette[kind] || 0x22c55e;
+      const geo = kind === 'medkit' || kind === 'ammo'
+        ? new THREE.BoxGeometry(0.68, 0.52, 0.68)
+        : new THREE.OctahedronGeometry(0.45, 0);
+      mesh = new THREE.Mesh(
+        geo,
+        new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.52, roughness: 0.28 })
+      );
+    }
+    mesh.position.set(x, 0.78, z);
+    dynamicGroup.add(mesh);
+    state.pickups.push({ mesh, x, z, kind, life: 999, phase: rand(0, Math.PI * 2) });
+  }
+
   function spawnPickup3D(x, z, isBossDrop = false) {
-    const kinds = isBossDrop ? ['medkit', 'ammo', 'cash', 'cash', 'fury'] : [null];
+    const isStory = config.mode === 'story';
+    const kinds = isBossDrop
+      ? (isStory ? ['bandage', 'ammo', 'fury'] : ['medkit', 'ammo', 'cash', 'cash', 'fury'])
+      : [null];
     const palette = {
       medkit: 0x22c55e,
+      bandage: 0xf8fafc,
       ammo: 0x38bdf8,
       cash: 0xf59e0b,
       fury: 0xf97316,
@@ -3946,41 +4775,157 @@
       let kind = forcedKind;
       if (!kind) {
         const r = Math.random();
-        if (r < 0.28) kind = 'medkit';
-        else if (r < 0.56) kind = 'ammo';
-        else if (r < 0.76) kind = 'cash';
-        else if (r < 0.88) kind = 'fury';
-        else if (r < 0.96) kind = 'adrenaline';
-        else kind = 'nuke';
+        if (isStory) {
+          if (r < 0.44) kind = 'bandage';
+          else if (r < 0.84) kind = 'ammo';
+          else if (r < 0.92) kind = 'fury';
+          else kind = 'adrenaline';
+        } else {
+          if (r < 0.28) kind = 'medkit';
+          else if (r < 0.56) kind = 'ammo';
+          else if (r < 0.76) kind = 'cash';
+          else if (r < 0.88) kind = 'fury';
+          else if (r < 0.96) kind = 'adrenaline';
+          else kind = 'nuke';
+        }
       }
 
       const ox = isBossDrop ? Math.cos((i / kinds.length) * Math.PI * 2) * 1.5 : 0;
       const oz = isBossDrop ? Math.sin((i / kinds.length) * Math.PI * 2) * 1.5 : 0;
-      const pLim = getArenaHalf() - 2;
-      const px = clamp(x + ox, -pLim, pLim);
-      const pz = clamp(z + oz, -pLim, pLim);
+      const b = state.arenaBounds || { minX: -getArenaHalf(), maxX: getArenaHalf(), minZ: -getArenaHalf(), maxZ: getArenaHalf() };
+      const px = clamp(x + ox, b.minX + 2, b.maxX - 2);
+      const pz = clamp(z + oz, b.minZ + 2, b.maxZ - 2);
 
-      const geo = kind === 'medkit' || kind === 'ammo'
-        ? new THREE.BoxGeometry(0.62, 0.48, 0.62)
-        : new THREE.OctahedronGeometry(0.42, 0);
-      const mat = new THREE.MeshStandardMaterial({
-        color: palette[kind],
-        emissive: palette[kind],
-        emissiveIntensity: 0.45,
-        roughness: 0.3,
-      });
-      const mesh = new THREE.Mesh(geo, mat);
+      let mesh;
+      if (kind === 'bandage') {
+        mesh = createBandageMesh();
+      } else {
+        const geo = kind === 'medkit' || kind === 'ammo'
+          ? new THREE.BoxGeometry(0.62, 0.48, 0.62)
+          : new THREE.OctahedronGeometry(0.42, 0);
+        const mat = new THREE.MeshStandardMaterial({
+          color: palette[kind],
+          emissive: palette[kind],
+          emissiveIntensity: 0.45,
+          roughness: 0.3,
+        });
+        mesh = new THREE.Mesh(geo, mat);
+      }
       mesh.position.set(px, 0.75, pz);
       dynamicGroup.add(mesh);
 
-      state.pickups.push({ mesh, x: px, z: pz, kind, life: 22, phase: rand(0, Math.PI * 2) });
+      state.pickups.push({ mesh, x: px, z: pz, kind, life: isStory ? 35 : 22, phase: rand(0, Math.PI * 2) });
     });
+  }
+
+  function grantStoryWeapon(weaponId, savedMag = null, savedAmmo = null) {
+    const idx = WEAPONS.findIndex((w) => w.id === weaponId);
+    const w = WEAPONS[idx];
+    if (!w || w.melee) return;
+    state.unlockedWeapons.add(weaponId);
+    if (!state.storyFirearms.includes(weaponId)) state.storyFirearms.push(weaponId);
+    state.player.mags[weaponId] = savedMag !== null ? savedMag : w.magSize;
+    if (!isWeaponInfinite(w)) {
+      const startRes = savedAmmo !== null ? savedAmmo : Math.round((w.startAmmo || w.ammoPack || 0) * 0.85);
+      state.sharedAmmo[weaponId] = startRes;
+    }
+    state.lastFirearmId = weaponId;
+    if (getCurrentWeapon().melee) {
+      switchWeapon(idx);
+    } else {
+      renderWeaponSlots();
+      updateHUD();
+    }
+  }
+
+  function getStorySwapDropId() {
+    const curW = getCurrentWeapon();
+    if (curW && !curW.melee && state.unlockedWeapons.has(curW.id)) return curW.id;
+    if (state.lastFirearmId && state.unlockedWeapons.has(state.lastFirearmId)) return state.lastFirearmId;
+    return state.storyFirearms[state.storyFirearms.length - 1] || null;
+  }
+
+  function swapGroundWeapon(pk) {
+    if (!pk || pk.kind !== 'weapon') return;
+    const newIdx = WEAPONS.findIndex((w) => w.id === pk.weaponId);
+    const newW = WEAPONS[newIdx];
+    const dropId = getStorySwapDropId();
+    if (!newW || !dropId || dropId === pk.weaponId) return;
+
+    const oldW = WEAPONS.find((w) => w.id === dropId);
+    const oldMag = state.player.mags[dropId] ?? (oldW ? oldW.magSize : 0);
+    const oldAmmo = oldW && !isWeaponInfinite(oldW) ? (state.sharedAmmo[dropId] || 0) : 0;
+
+    state.unlockedWeapons.delete(dropId);
+    const slotIdx = state.storyFirearms.indexOf(dropId);
+    if (slotIdx !== -1) state.storyFirearms[slotIdx] = pk.weaponId;
+    else state.storyFirearms.push(pk.weaponId);
+
+    const pkIdx = state.pickups.indexOf(pk);
+    if (pkIdx !== -1) state.pickups.splice(pkIdx, 1);
+    dynamicGroup.remove(pk.mesh);
+
+    // Leave dropped weapon on the ground with its saved ammo
+    const dropMesh = createGroundWeaponMesh(dropId);
+    dropMesh.position.set(pk.x, 0.58, pk.z);
+    dynamicGroup.add(dropMesh);
+    state.pickups.push({
+      mesh: dropMesh,
+      x: pk.x,
+      z: pk.z,
+      kind: 'weapon',
+      weaponId: dropId,
+      savedMag: oldMag,
+      savedAmmo: oldAmmo,
+      life: 999,
+      phase: rand(0, Math.PI * 2),
+    });
+
+    state.unlockedWeapons.add(pk.weaponId);
+    state.player.mags[pk.weaponId] = pk.savedMag !== null ? pk.savedMag : newW.magSize;
+    if (!isWeaponInfinite(newW)) {
+      state.sharedAmmo[pk.weaponId] = pk.savedAmmo !== null ? pk.savedAmmo : Math.round((newW.startAmmo || newW.ammoPack || 0) * 0.85);
+    }
+    state.lastFirearmId = pk.weaponId;
+    state.nearbyWeaponPickup = null;
+    if (ui.weaponPrompt) ui.weaponPrompt.classList.add('hidden');
+
+    switchWeapon(newIdx);
+    window.soundEngine.playPickup();
+    pushFeed(`🔄 TROCOU ${oldW ? oldW.shortName.toUpperCase() : 'ARMA'} POR ${newW.name.toUpperCase()}!`, '#fbbf24');
+  }
+
+  function useBandage() {
+    if (state.screen !== 'playing') return;
+    const p = state.player;
+    if (state.bandages <= 0) {
+      window.soundEngine.playEmpty();
+      pushFeed('🩹 SEM BANDAGENS!', '#ef4444');
+      return;
+    }
+    if (p.hp >= p.maxHp) {
+      pushFeed('❤️ VIDA JÁ ESTÁ CHEIA!', '#4ade80');
+      return;
+    }
+    if (state.bandageCooldown > 0) return;
+
+    state.bandages--;
+    state.bandageCooldown = 0.85;
+    const heal = Math.min(p.maxHp - p.hp, 40);
+    p.hp = Math.min(p.maxHp, p.hp + 40);
+    window.soundEngine.playBandage();
+    pushFeed(`🩹 BANDAGEM APLICADA! +${Math.round(heal)} HP (Restam ${state.bandages})`, '#4ade80');
+    updateHUD();
   }
 
   function collectPickup(pk) {
     window.soundEngine.playPickup();
     const p = state.player;
     switch (pk.kind) {
+      case 'bandage':
+        state.bandages++;
+        pushFeed(`🩹 +1 BANDAGEM (Total: ${state.bandages}) • Use [H]`, '#86efac');
+        break;
       case 'medkit': {
         const heal = Math.min(p.maxHp - p.hp, 40);
         p.hp = Math.min(p.maxHp, p.hp + 40);
@@ -3990,7 +4935,7 @@
       case 'ammo': {
         let got = false;
         WEAPONS.forEach((w) => {
-          if (!w.infinite && state.unlockedWeapons.has(w.id)) {
+          if (!isWeaponInfinite(w) && state.unlockedWeapons.has(w.id)) {
             state.sharedAmmo[w.id] += Math.ceil(w.ammoPack * 0.65);
             got = true;
           }
@@ -4084,9 +5029,15 @@
       // Atmospheric menu/book orbit camera around the active 3D scenario
       state.time += dt;
       updateWorldProps(dt);
-      const r = state.inBossArena ? 22 : 27;
-      camera.position.set(Math.cos(state.time * 0.14) * r, 9.5, Math.sin(state.time * 0.14) * r);
-      camera.lookAt(0, 1.5, 0);
+      if (state.storyRoute) {
+        const camZ = 48 + Math.sin(state.time * 0.25) * 18;
+        camera.position.set(Math.sin(state.time * 0.35) * 11, 8.5, camZ);
+        camera.lookAt(0, 1.5, camZ - 26);
+      } else {
+        const r = state.inBossArena ? 22 : 27;
+        camera.position.set(Math.cos(state.time * 0.14) * r, 9.5, Math.sin(state.time * 0.14) * r);
+        camera.lookAt(0, 1.5, 0);
+      }
       weaponRig.visible = false;
       return;
     }
@@ -4128,22 +5079,27 @@
           const chap = STORY_CHAPTERS[state.storyChapter];
           if (state.storyWave + 1 < chap.waves.length) {
             state.waveState = 'intermission';
-            state.waveTimer = 3.8;
+            state.waveTimer = 3.2;
             const bonus = 55 + state.storyWave * 30;
             state.cash += bonus;
             state.score += 300;
-            showBanner(`ONDA ${state.storyWave + 1}/${chap.waves.length} LIMPA!`, `BÔNUS +$${bonus} • APERTE [B] PARA A LOJA`, 3.4);
+            showBanner(`ONDA ${state.storyWave + 1}/${chap.waves.length} LIMPA!`, 'EXPLORE O MAPA POR ARMAS E BANDAGENS [H]!', 3.0);
             window.soundEngine.playPickup();
           } else {
-            // Chapter completed! Open portal to turn the page to next chapter
+            // Story Stage completed! Award 1-3 Stars & open extraction portal
             state.waveState = 'portal_wait';
             state.cash += chap.cashBonus;
             state.score += 600 + state.storyChapter * 400;
-            const pz = Math.hypot(state.player.x, state.player.z + 10) < 4.5 ? 10 : -10;
+            const p = state.player;
+            const stars = 1 + (p.hp >= p.maxHp * 0.5 ? 1 : 0) + (p.hp >= p.maxHp * 0.75 && state.headshots >= 3 ? 1 : 0);
+            saveStoryStars(state.storyChapter, stars);
+            const starLabel = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+
+            const pz = state.storyChapter === 1 ? -24 : (Math.hypot(p.x, p.z + 10) < 4.5 ? 10 : -10);
             const portalKind = state.storyChapter === 2 ? 'story_boss' : 'story_next';
             spawnPortal(0, pz, portalKind);
             window.soundEngine.playPortal();
-            showBanner(`CAPÍTULO ${chap.roman} CONCLUÍDO!`, `BÔNUS +$${chap.cashBonus} • ENTRE NO PORTAL PARA CONTINUAR A HISTÓRIA`, 4.6);
+            showBanner(`FASE ${state.storyChapter + 1} CONCLUÍDA! ${starLabel}`, `BÔNUS +$${chap.cashBonus} • ENTRE NO PORTAL PARA AVANÇAR`, 4.8);
           }
         } else {
           state.waveState = 'intermission';
@@ -4155,6 +5111,8 @@
           window.soundEngine.playPickup();
         }
       }
+    } else if (state.waveState === 'checkpoint_wait') {
+      updateStoryCheckpoint(dt);
     } else if (state.waveState === 'intermission') {
       state.waveTimer -= dt;
       if (state.waveTimer <= 0) {
@@ -4162,6 +5120,11 @@
         else startWave(state.wave + 1);
       }
     }
+
+    // Keep shadow map centered around player even along 168m story streets
+    moonLight.position.set(state.player.x + 35, 55, state.player.z - 30);
+    moonLight.target.position.set(state.player.x, 0, state.player.z);
+    moonLight.target.updateMatrixWorld();
 
     updateWorldProps(dt);
     updatePortal(dt);
@@ -4181,6 +5144,7 @@
     p.fireCooldown = Math.max(0, p.fireCooldown - dt);
     p.invulnTimer = Math.max(0, p.invulnTimer - dt);
     p.shake = Math.max(0, p.shake - dt * 1.4);
+    state.bandageCooldown = Math.max(0, state.bandageCooldown - dt);
 
     if (p.reloading) {
       p.reloadTimer -= dt;
@@ -4189,7 +5153,7 @@
 
     // Optional keyboard look backup (Q/E) — E reserved for Climb when prompt is shown
     if (keys['KeyQ']) p.yaw += 2.1 * dt;
-    if (keys['KeyE'] && !state.climbTarget && !state.climbQte.active) p.yaw -= 2.1 * dt;
+    if (keys['KeyE'] && !state.climbTarget && !state.climbQte.active && !state.nearbyWeaponPickup) p.yaw -= 2.1 * dt;
 
     // Active Click Time Event (QTE) Climbing loop
     const qte = state.climbQte;
@@ -4244,11 +5208,13 @@
     if (keys['KeyA'] || keys['ArrowLeft']) strafe -= 1;
 
     const moving = fwd !== 0 || strafe !== 0;
-    const wantsSprint = (keys['ShiftLeft'] || keys['ShiftRight']) && fwd > 0 && !p.ads && p.stamina > 6;
+    const wantsSprint = (keys['ShiftLeft'] || keys['ShiftRight'] || shiftDown || p.autoSprint || p.wTapSprint) && moving && fwd >= 0 && !p.ads && p.stamina > 4;
     if (wantsSprint) {
-      p.stamina = Math.max(0, p.stamina - 30 * dt);
+      if (p.onGround) {
+        p.stamina = Math.max(0, p.stamina - 28 * dt);
+      }
     } else {
-      p.stamina = Math.min(100, p.stamina + 24 * dt);
+      p.stamina = Math.min(100, p.stamina + 26 * dt);
     }
 
     p.slideCooldown = Math.max(0, p.slideCooldown - dt);
@@ -4316,7 +5282,7 @@
       p.vz *= airDrag;
 
       if (moving) {
-        const airWishCap = 4.2 * getSpeedMult();
+        const airWishCap = (wantsSprint ? 7.6 : 4.8) * getSpeedMult() * weaponSpdMult;
         const proj = p.vx * wishX + p.vz * wishZ;
         const addSpd = airWishCap - proj;
         if (addSpd > 0) {
@@ -4338,10 +5304,14 @@
     p.x += p.vx * dt;
     p.z += p.vz * dt;
 
-    // Jump, gravity & climbable platforms (cars, crates, barriers)
-    if (keys['Space'] && p.onGround) {
+    // Jump (with Coyote Time + Jump Buffer), gravity & climbable platforms
+    p.coyoteTimer = p.onGround ? 0.11 : Math.max(0, p.coyoteTimer - dt);
+    p.jumpBuffer = Math.max(0, p.jumpBuffer - dt);
+    if ((keys['Space'] || p.jumpBuffer > 0) && (p.onGround || p.coyoteTimer > 0)) {
       p.vy = 9.6;
       p.onGround = false;
+      p.coyoteTimer = 0;
+      p.jumpBuffer = 0;
       p.bhopGrace = 0;
       p.slideTimer = 0;
       window.soundEngine.playJump();
@@ -4354,7 +5324,7 @@
     resolveXZObstacles(p, Math.max(prevY, p.y));
 
     const floorY = getGroundHeightAt(p.x, p.z, p.radius, prevY);
-    if (p.y <= floorY) {
+    if (p.y <= floorY && p.vy <= 0) {
       p.y = floorY;
       p.vy = 0;
       if (!wasOnGround) {
@@ -4644,22 +5614,23 @@
         }
 
         // Summon minions at 65% and 30% HP
+        const ab = state.arenaBounds || { minX: -28, maxX: 28, minZ: -28, maxZ: 28 };
         if (!z.summoned65 && z.hp <= z.maxHp * 0.65) {
           z.summoned65 = true;
           window.soundEngine.playBossRoar();
-          pushFeed('💀 TITÃ INVOCOU LACAIOS!', '#c084fc');
+          pushFeed(`💀 ${z.name} INVOCOU LACAIOS!`, '#c084fc');
           for (let m = 0; m < 4; m++) {
             const ang = (m / 4) * Math.PI * 2;
-            spawnZombie('runner', clamp(z.x + Math.cos(ang) * 4, -26, 26), clamp(z.z + Math.sin(ang) * 4, -26, 26));
+            spawnZombie('runner', clamp(z.x + Math.cos(ang) * 4, ab.minX + 2, ab.maxX - 2), clamp(z.z + Math.sin(ang) * 4, ab.minZ + 2, ab.maxZ - 2));
           }
         }
         if (!z.summoned30 && z.hp <= z.maxHp * 0.3) {
           z.summoned30 = true;
           window.soundEngine.playBossRoar();
-          pushFeed('💀 HORDA DO TITÃ INVOCADA!', '#f43f5e');
+          pushFeed(`💀 HORDA DO CHEFE INVOCADA!`, '#f43f5e');
           for (let m = 0; m < 4; m++) {
             const ang = (m / 4) * Math.PI * 2 + 0.4;
-            spawnZombie(m === 0 ? 'spitter' : 'runner', clamp(z.x + Math.cos(ang) * 5, -26, 26), clamp(z.z + Math.sin(ang) * 5, -26, 26));
+            spawnZombie(m === 0 ? 'spitter' : 'runner', clamp(z.x + Math.cos(ang) * 5, ab.minX + 2, ab.maxX - 2), clamp(z.z + Math.sin(ang) * 5, ab.minZ + 2, ab.maxZ - 2));
           }
         }
 
@@ -4807,27 +5778,41 @@
         }
       }
 
-      // Slide around obstacles or gradually climb boxes/cars (<= 2.3m)
+      // Slide around obstacles or gradually climb boxes/cars/crates
       const hitObs = resolveXZObstacles(z, z.y);
       let climbTarget = null;
-      if (hitObs && approach && !z.crawling && !z.isBoss) {
-        climbTarget = getBlockingClimbableObstacle(z, z.y);
+      if (approach && !z.crawling && !z.isBoss && (hitObs || z.climbing || p.y > z.y + 0.2)) {
+        const cand = getBlockingClimbableObstacle(z, z.y);
+        if (cand) {
+          const cx = clamp(z.x, cand.minX, cand.maxX);
+          const cz = clamp(z.z, cand.minZ, cand.maxZ);
+          const toBx = cx - z.x;
+          const toBz = cz - z.z;
+          const bDist = Math.hypot(toBx, toBz);
+          const dotToward = bDist > 0.001 ? ((toBx / bDist) * (dx / d) + (toBz / bDist) * (dz / d)) : 1;
+          if (z.climbing || dotToward > -0.15) {
+            climbTarget = cand;
+          }
+        }
       }
 
       if (climbTarget) {
         z.climbing = true;
         z.vy = 0;
-        const climbRate = (z.limping ? 0.62 : 1.0) * clamp(spd * 0.54, 1.25, 2.65);
+        const climbRate = (z.limping ? 0.62 : 1.0) * clamp(spd * 0.58, 1.35, 2.75);
         z.y += climbRate * dt;
-        if (z.y >= climbTarget.height - 0.16) {
-          z.y = climbTarget.height + 0.02;
-          const tx = clamp(z.x, climbTarget.minX + 0.18, climbTarget.maxX - 0.18);
-          const tz = clamp(z.z, climbTarget.minZ + 0.18, climbTarget.maxZ - 0.18);
+        // Mantle BEFORE resolveXZObstacles' height - 0.22 threshold so zombies never drop at the lip!
+        if (z.y >= climbTarget.height - 0.26) {
+          z.y = climbTarget.height + 0.03;
+          const padX = Math.min(0.42, (climbTarget.maxX - climbTarget.minX) * 0.35);
+          const padZ = Math.min(0.42, (climbTarget.maxZ - climbTarget.minZ) * 0.35);
+          const tx = clamp(z.x, climbTarget.minX + padX, climbTarget.maxX - padX);
+          const tz = clamp(z.z, climbTarget.minZ + padZ, climbTarget.maxZ - padZ);
           const toX = tx - z.x;
           const toZ = tz - z.z;
           const toD = Math.hypot(toX, toZ);
           if (toD > 0.01) {
-            const step = Math.min(toD, z.radius * 0.8 + 0.16);
+            const step = Math.min(toD, z.radius + 0.34);
             z.x += (toX / toD) * step;
             z.z += (toZ / toD) * step;
           }
@@ -4906,12 +5891,15 @@
 
   function updatePickups(dt) {
     const p = state.player;
+    let closestSwap = null;
+    let closestSwapDist = 2.4;
+
     for (let i = state.pickups.length - 1; i >= 0; i--) {
       const pk = state.pickups[i];
       pk.life -= dt;
       pk.phase += dt * 3.5;
       pk.mesh.rotation.y += dt * 2.2;
-      pk.mesh.position.y = 0.72 + Math.sin(pk.phase) * 0.18;
+      pk.mesh.position.y = (pk.kind === 'weapon' ? 0.56 : 0.72) + Math.sin(pk.phase) * (pk.kind === 'weapon' ? 0.1 : 0.18);
 
       if (pk.life <= 0) {
         dynamicGroup.remove(pk.mesh);
@@ -4919,10 +5907,70 @@
         continue;
       }
 
-      if (Math.hypot(p.x - pk.x, p.z - pk.z) <= p.radius + 1.15) {
+      const dist = Math.hypot(p.x - pk.x, p.z - pk.z);
+
+      if (pk.kind === 'weapon') {
+        const w = WEAPONS.find((x) => x.id === pk.weaponId);
+        if (!w) continue;
+        const alreadyOwned = state.unlockedWeapons.has(pk.weaponId);
+        if (alreadyOwned) {
+          if (!isWeaponInfinite(w) && dist <= p.radius + 1.15) {
+            const ammoGain = pk.savedAmmo !== null ? ((pk.savedMag || 0) + pk.savedAmmo) : Math.ceil((w.ammoPack || w.magSize * 2) * 0.7);
+            state.sharedAmmo[w.id] += ammoGain;
+            window.soundEngine.playPickup();
+            pushFeed(`⚡ +${ammoGain} MUN. (${w.shortName.toUpperCase()})`, '#38bdf8');
+            dynamicGroup.remove(pk.mesh);
+            state.pickups.splice(i, 1);
+          }
+          continue;
+        }
+
+        if (state.storyFirearms.length < 2) {
+          if (dist <= p.radius + 1.15) {
+            grantStoryWeapon(pk.weaponId, pk.savedMag, pk.savedAmmo);
+            window.soundEngine.playPickup();
+            pushFeed(`🔫 ${w.name.toUpperCase()} COLETADA! (${state.storyFirearms.length}/2)`, '#fde047');
+            dynamicGroup.remove(pk.mesh);
+            state.pickups.splice(i, 1);
+          }
+        } else if (dist <= closestSwapDist) {
+          closestSwap = pk;
+          closestSwapDist = dist;
+        }
+        continue;
+      }
+
+      if (pk.kind === 'ammo' && config.mode === 'story') {
+        const hasLimitedGun = state.storyFirearms.some((id) => {
+          const fw = WEAPONS.find((x) => x.id === id);
+          return fw && !isWeaponInfinite(fw);
+        });
+        if (!hasLimitedGun) {
+          if (dist <= p.radius + 1.0 && state.time - state.lastAmmoPromptAt > 4.0) {
+            state.lastAmmoPromptAt = state.time;
+            pushFeed('⚡ Pegue uma arma no chão para coletar munição!', '#38bdf8');
+          }
+          continue;
+        }
+      }
+
+      if (dist <= p.radius + 1.15) {
         collectPickup(pk);
         dynamicGroup.remove(pk.mesh);
         state.pickups.splice(i, 1);
+      }
+    }
+
+    state.nearbyWeaponPickup = closestSwap;
+    if (ui.weaponPrompt) {
+      if (closestSwap && state.screen === 'playing' && !state.climbQte.active) {
+        const newW = WEAPONS.find((x) => x.id === closestSwap.weaponId);
+        const dropId = getStorySwapDropId();
+        const dropW = WEAPONS.find((x) => x.id === dropId);
+        ui.weaponPrompt.innerHTML = `🔄 <kbd>E</kbd> TROCAR ${dropW ? dropW.shortName.toUpperCase() : 'ARMA'} POR ${newW ? newW.name.toUpperCase() : 'NOVA'}`;
+        ui.weaponPrompt.classList.remove('hidden');
+      } else {
+        ui.weaponPrompt.classList.add('hidden');
       }
     }
   }
@@ -5017,7 +6065,7 @@
     radarCtx.clearRect(0, 0, w, h);
 
     const p = state.player;
-    const halfArena = getArenaHalf();
+    const b = state.arenaBounds || { minX: -getArenaHalf(), maxX: getArenaHalf(), minZ: -getArenaHalf(), maxZ: getArenaHalf() };
 
     radarCtx.save();
 
@@ -5030,25 +6078,26 @@
 
     // Arena floor & perimeter border
     radarCtx.fillStyle = state.inBossArena ? 'rgba(38, 12, 24, 0.92)' : 'rgba(15, 23, 36, 0.92)';
-    radarCtx.fillRect(-halfArena, -halfArena, halfArena * 2, halfArena * 2);
+    radarCtx.fillRect(b.minX, b.minZ, b.maxX - b.minX, b.maxZ - b.minZ);
 
     // Tactical grid (every 10m)
     radarCtx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
     radarCtx.lineWidth = 1 / scale;
     radarCtx.beginPath();
-    for (let g = -40; g <= 40; g += 10) {
-      if (Math.abs(g) > halfArena) continue;
-      radarCtx.moveTo(g, -halfArena);
-      radarCtx.lineTo(g, halfArena);
-      radarCtx.moveTo(-halfArena, g);
-      radarCtx.lineTo(halfArena, g);
+    for (let gx = Math.ceil(b.minX / 10) * 10; gx <= b.maxX; gx += 10) {
+      radarCtx.moveTo(gx, b.minZ);
+      radarCtx.lineTo(gx, b.maxZ);
+    }
+    for (let gz = Math.ceil(b.minZ / 10) * 10; gz <= b.maxZ; gz += 10) {
+      radarCtx.moveTo(b.minX, gz);
+      radarCtx.lineTo(b.maxX, gz);
     }
     radarCtx.stroke();
 
     // Arena wall outline
     radarCtx.strokeStyle = state.inBossArena ? '#f43f5e' : '#ef4444';
     radarCtx.lineWidth = 2.5 / scale;
-    radarCtx.strokeRect(-halfArena, -halfArena, halfArena * 2, halfArena * 2);
+    radarCtx.strokeRect(b.minX, b.minZ, b.maxX - b.minX, b.maxZ - b.minZ);
 
     // Draw all 3D obstacles on minimap
     const obsColors = {
@@ -5080,6 +6129,8 @@
     // Pickups (color-coded)
     const pkColors = {
       medkit: '#22c55e',
+      bandage: '#f8fafc',
+      weapon: '#fde047',
       ammo: '#38bdf8',
       cash: '#fbbf24',
       fury: '#f97316',
@@ -5089,7 +6140,7 @@
     for (const pk of state.pickups) {
       radarCtx.fillStyle = pkColors[pk.kind] || '#4ade80';
       radarCtx.beginPath();
-      radarCtx.arc(pk.x, pk.z, 0.75, 0, Math.PI * 2);
+      radarCtx.arc(pk.x, pk.z, pk.kind === 'weapon' ? 1.05 : 0.75, 0, Math.PI * 2);
       radarCtx.fill();
     }
 
@@ -5108,19 +6159,21 @@
 
     radarCtx.restore();
 
-    // Screen-space Portal beacon (clamped to minimap border so it's always visible)
-    if (state.portal) {
-      const dx = state.portal.x - p.x;
-      const dz = state.portal.z - p.z;
+    // Screen-space Portal / Story Checkpoint beacon (clamped to minimap border so it's always visible)
+    const wp = state.portal || state.storyCheckpoint;
+    if (wp) {
+      const dx = wp.x - p.x;
+      const dz = wp.z - p.z;
       const cosY = Math.cos(p.yaw);
       const sinY = Math.sin(p.yaw);
       const rx = (dx * cosY - dz * sinY) * scale;
       const ry = (dx * sinY + dz * cosY) * scale;
       const px = clamp(cx + rx, 10, w - 10);
       const py = clamp(cy + ry, 10, h - 10);
-      const isPurplePortal = state.portal.kind === 'boss' || state.portal.kind === 'story_boss';
-      radarCtx.strokeStyle = isPurplePortal ? '#c084fc' : '#34d399';
-      radarCtx.fillStyle = isPurplePortal ? 'rgba(192,132,252,0.35)' : 'rgba(52,211,153,0.35)';
+      const isCp = !state.portal && !!state.storyCheckpoint;
+      const isPurplePortal = state.portal && (state.portal.kind === 'boss' || state.portal.kind === 'story_boss');
+      radarCtx.strokeStyle = isCp ? '#38bdf8' : (isPurplePortal ? '#c084fc' : '#34d399');
+      radarCtx.fillStyle = isCp ? 'rgba(56,189,248,0.35)' : (isPurplePortal ? 'rgba(192,132,252,0.35)' : 'rgba(52,211,153,0.35)');
       radarCtx.lineWidth = 2.5;
       radarCtx.beginPath();
       radarCtx.arc(px, py, 6.5, 0, Math.PI * 2);
@@ -5160,6 +6213,37 @@
   // ==================== HUD & SHOP ====================
   function renderWeaponSlots() {
     ui.weaponSlots.innerHTML = '';
+    if (config.mode === 'story') {
+      const knifeIdx = WEAPONS.findIndex((w) => w.id === 'knife');
+      const storyEntries = [
+        { key: 1, idx: knifeIdx },
+        { key: 2, idx: state.storyFirearms[0] ? WEAPONS.findIndex((w) => w.id === state.storyFirearms[0]) : -1 },
+        { key: 3, idx: state.storyFirearms[1] ? WEAPONS.findIndex((w) => w.id === state.storyFirearms[1]) : -1 },
+      ];
+      storyEntries.forEach(({ key, idx }) => {
+        const w = idx >= 0 ? WEAPONS[idx] : null;
+        const slot = document.createElement('div');
+        if (!w || !state.unlockedWeapons.has(w.id)) {
+          slot.className = 'weapon-slot locked';
+          slot.innerHTML = `
+            <span class="slot-key">${key}</span>
+            <div class="slot-icon">▫️</div>
+            <div class="slot-name">Slot Livre</div>
+          `;
+        } else {
+          slot.className = 'weapon-slot' + (state.player.weaponIndex === idx ? ' active' : '');
+          slot.innerHTML = `
+            <span class="slot-key">${key}</span>
+            <div class="slot-icon">${w.icon}</div>
+            <div class="slot-name">${w.shortName}</div>
+          `;
+          slot.addEventListener('click', () => switchWeapon(idx));
+        }
+        ui.weaponSlots.appendChild(slot);
+      });
+      return;
+    }
+
     WEAPONS.forEach((w, idx) => {
       if (!state.unlockedWeapons.has(w.id)) return;
       const slot = document.createElement('div');
@@ -5184,6 +6268,7 @@
     if (!w || !state.unlockedWeapons.has(w.id)) return;
     if (state.player.weaponIndex === idx) return;
     state.player.weaponIndex = idx;
+    if (!w.melee) state.lastFirearmId = w.id;
     state.player.reloading = false;
     state.player.fireCooldown = 0.14;
     if (w.melee) state.player.flashlightOn = false;
@@ -5217,7 +6302,7 @@
     if (w.melee) {
       ui.hudAmmo.textContent = 'CORPO A CORPO';
     } else {
-      const reserve = w.infinite ? '∞' : state.sharedAmmo[w.id];
+      const reserve = isWeaponInfinite(w) ? '∞' : (state.sharedAmmo[w.id] || 0);
       ui.hudAmmo.textContent = `${p.mags[w.id]} / ${reserve}`;
     }
 
@@ -5261,6 +6346,17 @@
     ui.hudGrenades.textContent = state.grenades;
     ui.hudTurrets.textContent = state.turretStock;
 
+    const isStory = config.mode === 'story';
+    if (ui.btnShopOpen) ui.btnShopOpen.classList.toggle('hidden', isStory);
+    if (ui.btnPauseShop) ui.btnPauseShop.classList.toggle('hidden', isStory);
+    if (ui.hudCashRow) ui.hudCashRow.classList.toggle('hidden', isStory);
+    if (ui.turretInfo) ui.turretInfo.classList.toggle('hidden', isStory);
+    if (ui.turretSep) ui.turretSep.classList.toggle('hidden', isStory);
+    const showBandages = isStory || state.bandages > 0;
+    if (ui.bandageInfo) ui.bandageInfo.classList.toggle('hidden', !showBandages);
+    if (ui.bandageSep) ui.bandageSep.classList.toggle('hidden', !showBandages);
+    if (ui.hudBandages) ui.hudBandages.textContent = state.bandages;
+
     const boss = state.zombies.find((z) => z.isBoss);
     if (boss) {
       ui.bossBarContainer.classList.remove('hidden');
@@ -5288,13 +6384,20 @@
           ? '🌀 PORTAL DE RETORNO ABERTO — Colete os itens e entre para continuar!'
           : '🌀 PORTAL DO CHEFE ABERTO — Caminhe até o portal roxo no mapa!';
       }
+    } else if (state.storyCheckpoint) {
+      const distCp = Math.round(Math.hypot(state.player.x - state.storyCheckpoint.x, state.player.z - state.storyCheckpoint.z));
+      ui.portalPrompt.classList.remove('hidden');
+      ui.portalPrompt.classList.add('return-mode');
+      ui.portalPrompt.textContent = `📍 SIGA PELA RUA ATÉ O PONTO DE CONTROLE (${distCp}m)`;
     } else {
       ui.portalPrompt.classList.add('hidden');
     }
 
     ui.minimapLabel.textContent = state.inBossArena
-      ? 'MINIMAPA • ARENA DO TITÃ'
-      : `MINIMAPA • ${(MAP_NAMES[state.mapIndex] || MAP_NAMES[0]).toUpperCase()}`;
+      ? (config.mode === 'story' ? 'MINIMAPA • CRATERA VIOLETA' : 'MINIMAPA • ARENA DO TITÃ')
+      : (state.storyRoute
+        ? `MINIMAPA • ${(STORY_CHAPTERS[state.storyChapter]?.shortName || 'CAMPANHA').toUpperCase()}`
+        : `MINIMAPA • ${(MAP_NAMES[state.mapIndex] || MAP_NAMES[0]).toUpperCase()}`);
 
     if (state.combo >= 3) {
       ui.comboBadge.classList.remove('hidden');
@@ -5310,11 +6413,17 @@
   }
 
   function openShop() {
+    if (config.mode === 'story') {
+      window.soundEngine.playEmpty();
+      pushFeed('🔒 LOJA BLOQUEADA NA HISTÓRIA — Colete armas e bandagens no mapa!', '#f59e0b');
+      return;
+    }
     if (state.screen !== 'playing' && state.screen !== 'paused' && state.screen !== 'book') return;
     state.shopReturnScreen = state.screen === 'book' ? 'book' : 'playing';
     state.screen = 'shop';
     resetClimbQte();
     ui.climbPrompt.classList.add('hidden');
+    if (ui.weaponPrompt) ui.weaponPrompt.classList.add('hidden');
     mouse.left = false;
     mouse.right = false;
     releaseLock();
@@ -5484,6 +6593,8 @@
     state.screen = 'paused';
     resetClimbQte();
     ui.climbPrompt.classList.add('hidden');
+    if (ui.weaponPrompt) ui.weaponPrompt.classList.add('hidden');
+    if (ui.btnPauseShop) ui.btnPauseShop.classList.toggle('hidden', config.mode === 'story');
     mouse.left = false;
     mouse.right = false;
     state.player.adsToggle = false;
@@ -5504,6 +6615,7 @@
     state.screen = 'menu';
     resetClimbQte();
     ui.climbPrompt.classList.add('hidden');
+    if (ui.weaponPrompt) ui.weaponPrompt.classList.add('hidden');
     state.inBossArena = false;
     state.mapIndex = 0;
     releaseLock();
@@ -5530,11 +6642,24 @@
     renderer.setSize(window.innerWidth, window.innerHeight);
   });
 
+  function clearInputKeys() {
+    for (const k of Object.keys(keys)) keys[k] = false;
+    shiftDown = false;
+    mouse.left = false;
+    mouse.right = false;
+    state.player.wTapSprint = false;
+  }
+
+  window.addEventListener('blur', clearInputKeys);
+
   document.addEventListener('pointerlockchange', () => {
     const locked = document.pointerLockElement === renderer.domElement;
-    if (!locked && state.screen === 'playing' && !intentionalUnlock) {
-      // ESC naturally exits pointer lock -> pause cleanly so player isn't attacked
-      pauseGame();
+    if (!locked) {
+      clearInputKeys();
+      if (state.screen === 'playing' && !intentionalUnlock) {
+        // ESC naturally exits pointer lock -> pause cleanly so player isn't attacked
+        pauseGame();
+      }
     }
   });
 
@@ -5585,7 +6710,12 @@
     if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA')) {
       return;
     }
+    shiftDown = !!e.shiftKey;
     keys[e.code] = true;
+
+    if (state.screen === 'playing' && (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'ArrowDown' || e.code === 'ArrowLeft' || e.code === 'ArrowRight')) {
+      e.preventDefault();
+    }
 
     if (e.code === 'KeyM') {
       const muted = window.soundEngine.toggleMute();
@@ -5615,14 +6745,36 @@
       return;
     }
 
-    if (e.code === 'KeyE' && !e.repeat && state.climbTarget) {
-      startClimbQte(state.climbTarget);
-      return;
+    if (e.code === 'Space' && !e.repeat) {
+      state.player.jumpBuffer = 0.14;
+    }
+    if (e.code === 'KeyW' && !e.repeat) {
+      const nowMs = performance.now();
+      if (nowMs - state.player.lastWPressAt < 280) {
+        state.player.wTapSprint = true;
+      }
+      state.player.lastWPressAt = nowMs;
+    }
+    if ((e.code === 'KeyZ' || e.code === 'CapsLock') && !e.repeat) {
+      state.player.autoSprint = !state.player.autoSprint;
+      pushFeed(state.player.autoSprint ? '🏃 CORRIDA AUTOMÁTICA: ATIVADA [Z]' : '🚶 CORRIDA AUTOMÁTICA: DESATIVADA', '#38bdf8');
     }
 
+    if (e.code === 'KeyE' && !e.repeat) {
+      if (state.nearbyWeaponPickup) {
+        swapGroundWeapon(state.nearbyWeaponPickup);
+        return;
+      }
+      if (state.climbTarget) {
+        startClimbQte(state.climbTarget);
+        return;
+      }
+    }
+
+    if (e.code === 'KeyH' && !e.repeat) useBandage();
     if (e.code === 'KeyR') tryReload();
     if (e.code === 'KeyG') throwGrenade3D();
-    if (e.code === 'KeyT') deployTurret3D();
+    if (e.code === 'KeyT' && config.mode !== 'story') deployTurret3D();
     if (e.code === 'KeyV') state.player.adsToggle = !state.player.adsToggle;
     if (e.code === 'KeyF') {
       if (getCurrentWeapon().melee) {
@@ -5637,12 +6789,28 @@
     }
 
     if (e.code >= 'Digit1' && e.code <= 'Digit8') {
-      switchWeapon(Number(e.code.replace('Digit', '')) - 1);
+      const slotNum = Number(e.code.replace('Digit', ''));
+      if (config.mode === 'story') {
+        if (slotNum === 1) {
+          const knifeIdx = WEAPONS.findIndex((w) => w.id === 'knife');
+          if (knifeIdx >= 0) switchWeapon(knifeIdx);
+        } else if (slotNum === 2 || slotNum === 3) {
+          const fId = state.storyFirearms[slotNum - 2];
+          if (fId) {
+            const idx = WEAPONS.findIndex((w) => w.id === fId);
+            if (idx >= 0) switchWeapon(idx);
+          }
+        }
+      } else {
+        switchWeapon(slotNum - 1);
+      }
     }
   });
 
   window.addEventListener('keyup', (e) => {
+    shiftDown = !!e.shiftKey;
     keys[e.code] = false;
+    if (e.code === 'KeyW') state.player.wTapSprint = false;
   });
 
   // UI Listeners
