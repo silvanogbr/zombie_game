@@ -176,78 +176,94 @@
     </div>
 
     <!-- START SCREEN -->
-    <div id="start-screen" class="overlay">
+    <div id="start-screen" class="overlay start-overlay">
       <div class="modal-card start-card">
-        <div class="badge-top">FPS 3D LOCAL • WEBGL</div>
-        <h1 class="game-title">ZONA <span>MORTA 3D</span></h1>
-        <p class="subtitle">Sobrevivência zumbi em primeira pessoa: mire na cabeça, use sua lanterna na névoa, construa torretas e aguente as ondas.</p>
-
-        <div class="option-grid">
-          <div class="option-group option-full">
-            <label>MODO DE JOGO</label>
-            <div class="segmented" id="mode-selector">
-              <button class="seg-btn active" data-mode="story">📖 Modo História (Livro)</button>
-              <button class="seg-btn" data-mode="endless">♾️ Sobrevivência Infinita</button>
-              <button class="seg-btn" data-mode="test">🧪 Modo Teste ($∞)</button>
+        <!-- Left Hero Game Cover -->
+        <div class="cover-showcase">
+          <img src="cover.jpg" alt="Capa Zona Morta 3D" class="cover-art" />
+          <div class="cover-vignette"></div>
+          <div class="cover-top-badges">
+            <span class="badge-top">FPS 3D LOCAL • WEBGL</span>
+            <span class="badge-edition">V1.0.7</span>
+          </div>
+          <div class="cover-bottom-overlay">
+            <h1 class="game-title">ZONA <span>MORTA 3D</span></h1>
+            <p class="cover-tagline">Sobrevivência tática em primeira pessoa • Campanha em livro, hordas 3D e chefões dimensionais.</p>
+            <div class="records-bar">
+              <span>🏆 Recorde <strong id="best-score">0</strong></span>
+              <span>🌊 Onda <strong id="best-wave">0</strong></span>
+              <span>💀 Abates <strong id="total-kills">0</strong></span>
             </div>
-            <div id="chapter-picker" class="chapter-picker"></div>
-            <div id="map-picker" class="chapter-picker hidden"></div>
-            <div id="test-auth-box" class="test-auth-box hidden">
-              <div class="test-auth-row">
-                <label for="test-pass-input">🔒 SENHA DO MODO TESTE</label>
-                <input type="password" id="test-pass-input" placeholder="Digite a senha..." autocomplete="off" />
-                <button type="button" id="btn-test-unlock" class="btn-secondary">Validar</button>
+          </div>
+        </div>
+
+        <!-- Right Menu Configuration Panel -->
+        <div class="menu-panel">
+          <div class="menu-panel-header">
+            <span class="menu-eyebrow">PREPARAR IMPLANTAÇÃO</span>
+            <h2>Escolha seu Modo e Arsenal</h2>
+          </div>
+
+          <div class="option-grid">
+            <div class="option-group option-full">
+              <label>MODO DE JOGO</label>
+              <div class="segmented" id="mode-selector">
+                <button class="seg-btn active" data-mode="story">📖 História</button>
+                <button class="seg-btn" data-mode="endless">♾️ Infinito</button>
+                <button class="seg-btn" data-mode="test">🧪 Teste ($∞)</button>
               </div>
-              <div id="test-pass-msg" class="test-pass-msg"></div>
+              <div id="chapter-picker" class="chapter-picker"></div>
+              <div id="map-picker" class="chapter-picker hidden"></div>
+              <div id="test-auth-box" class="test-auth-box hidden">
+                <div class="test-auth-row">
+                  <label for="test-pass-input">🔒 SENHA</label>
+                  <input type="password" id="test-pass-input" placeholder="Digite a senha..." autocomplete="off" />
+                  <button type="button" id="btn-test-unlock" class="btn-secondary">Validar</button>
+                </div>
+                <div id="test-pass-msg" class="test-pass-msg"></div>
+              </div>
+            </div>
+
+            <div class="option-group">
+              <label>DIFICULDADE</label>
+              <div class="segmented" id="diff-selector">
+                <button class="seg-btn" data-diff="easy">Fácil</button>
+                <button class="seg-btn active" data-diff="normal">Normal</button>
+                <button class="seg-btn" data-diff="hard">Pesadelo</button>
+              </div>
+            </div>
+
+            <div class="option-group">
+              <label>SENSIBILIDADE DO MOUSE</label>
+              <div class="sens-box">
+                <input type="range" id="sens-slider" min="0.4" max="2.5" step="0.1" value="1.0" />
+                <span id="sens-value">1.0x</span>
+              </div>
             </div>
           </div>
 
-          <div class="option-group">
-            <label>DIFICULDADE</label>
-            <div class="segmented" id="diff-selector">
-              <button class="seg-btn" data-diff="easy">Fácil</button>
-              <button class="seg-btn active" data-diff="normal">Normal</button>
-              <button class="seg-btn" data-diff="hard">Pesadelo</button>
+          <button id="btn-start" class="btn-primary btn-large start-cta">📖 ABRIR DIÁRIO DA HISTÓRIA</button>
+
+          <div class="controls-box">
+            <div class="controls-col">
+              <h3>Movimento &amp; Combate</h3>
+              <ul>
+                <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Mover • <kbd>Shift</kbd> Correr • <kbd>C</kbd>/<kbd>Ctrl</kbd> Slide</li>
+                <li><kbd>Espaço</kbd> Pular / Bhop (acumule velocidade!)</li>
+                <li><kbd>Dir.</kbd>/<kbd>V</kbd> Mirar ADS • <kbd>R</kbd> Recarregar • <kbd>1</kbd>–<kbd>8</kbd> Armas</li>
+                <li><kbd>E</kbd> Escalar estruturas altas (Click Time Event)</li>
+              </ul>
+            </div>
+            <div class="controls-col">
+              <h3>Equipamentos &amp; Dicas</h3>
+              <ul>
+                <li><kbd>G</kbd> Granada 3D • <kbd>T</kbd> Torreta Automática</li>
+                <li><kbd>F</kbd> Lanterna • <kbd>B</kbd> Loja • <kbd>ESC</kbd>/<kbd>P</kbd> Pausar • <kbd>M</kbd> Som</li>
+                <li>🎯 Tiros na <strong>cabeça</strong> dão <strong>2x crítico</strong>!</li>
+                <li>🦵 Atirar nas pernas deixa os zumbis mancos!</li>
+              </ul>
             </div>
           </div>
-
-          <div class="option-group">
-            <label>SENSIBILIDADE DO MOUSE</label>
-            <div class="sens-box">
-              <input type="range" id="sens-slider" min="0.4" max="2.5" step="0.1" value="1.0" />
-              <span id="sens-value">1.0x</span>
-            </div>
-          </div>
-        </div>
-
-        <button id="btn-start" class="btn-primary btn-large">📖 ABRIR DIÁRIO DA HISTÓRIA</button>
-
-        <div class="controls-box">
-          <div class="controls-col">
-            <h3>Movimento &amp; Combate</h3>
-            <ul>
-              <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Mover • <kbd>Shift</kbd> Correr • <kbd>C</kbd>/<kbd>Ctrl</kbd> Slide</li>
-              <li><kbd>Espaço</kbd> Pular / Bhop (acumule velocidade no ar!)</li>
-              <li><kbd>Clique Dir.</kbd> ou <kbd>V</kbd> Mirar (ADS / Luneta)</li>
-              <li><kbd>R</kbd> Recarregar • <kbd>1</kbd>–<kbd>8</kbd> ou <kbd>Scroll</kbd> Armas</li>
-              <li><kbd>E</kbd> Escalar objetos altos (Click Time Event!)</li>
-            </ul>
-          </div>
-          <div class="controls-col">
-            <h3>Equipamentos &amp; Dicas</h3>
-            <ul>
-              <li><kbd>G</kbd> Granada 3D • <kbd>T</kbd> Torreta Automática</li>
-              <li><kbd>F</kbd> Ligar/Desligar Lanterna • <kbd>B</kbd> Loja</li>
-              <li><kbd>ESC</kbd> / <kbd>P</kbd> Pausar • <kbd>M</kbd> Áudio</li>
-              <li>🎯 Tiros na <strong>cabeça</strong> causam <strong>2x de dano crítico</strong>!</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="records-bar">
-          <span>🏆 Recorde: <strong id="best-score">0</strong> pts</span>
-          <span>🌊 Maior Onda: <strong id="best-wave">0</strong></span>
-          <span>💀 Total Abates: <strong id="total-kills">0</strong></span>
         </div>
       </div>
     </div>
