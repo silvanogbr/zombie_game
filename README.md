@@ -1,33 +1,45 @@
-# ZONA MORTA 3D — FPS de Sobrevivência Zumbi (Local)
+# ZONA MORTA 3D — FPS de Sobrevivência Zumbi (Solo & Multiplayer)
 
-Um jogo de tiro em **primeira pessoa 3D (WebGL / Three.js)** 100% local e offline, sem precisar de servidor ou instalação. Basta abrir o `index.html` no navegador!
+Um jogo de tiro em **primeira pessoa 3D (WebGL / Three.js)** com suporte completo a **Singleplayer Offline** e **Multiplayer Online / LAN (Co-op, PvP e PvPvE)**!
 
 ## Como Jogar
-Abra o arquivo `index.html` diretamente no navegador (Chrome, Edge ou Firefox) e clique em **Iniciar Sobrevivência 3D** para travar a mira (Pointer Lock FPS).
+
+### 1. Modo Singleplayer (100% Offline)
+Abra o arquivo `index.html` diretamente no navegador (Chrome, Edge ou Firefox) e clique em **Iniciar Sobrevivência 3D** ou **Abrir Diário da História**.
+
+### 2. Modo Multiplayer (LAN / Wi-Fi / Online)
+O servidor multiplayer usa **Node.js puro (zero dependências / sem `npm install`)**:
+1. Dê um duplo clique em **`start-server.bat`** (Windows) **ou** execute no terminal:
+   ```bash
+   node server.js
+   ```
+2. Abra o endereço exibido no console (ex.: `http://localhost:3000` neste PC ou `http://SEU-IP-LOCAL:3000` em outros dispositivos na mesma rede Wi-Fi).
+3. Clique em **🌐 MULTIPLAYER ONLINE / LAN**, escolha seu apelido, **crie uma sala** ou **entre por código / lista de salas públicas**.
+
+> **Hospedagem Online:** Você pode publicar o projeto diretamente em plataformas como Render, Railway ou Fly.io usando o comando `npm start` (`node server.js`), pois o servidor respeita automaticamente `process.env.PORT` e faz upgrade para `wss://` em HTTPS.
+
+## Todos os Modos Multiplayer Disponíveis (até 8 jogadores por sala)
+- **📖 História Co-op**: Jogue a campanha completa em 4 capítulos + Diário/Livro + Checkpoints + Chefes + Epílogo com seus amigos.
+- **♾️ Infinito Co-op**: Ondas infinitas escaladas pelo número de jogadores, loja individual `[B]`, Portal do Titã Alfa e rotação de mapas.
+- **🧪 Teste Co-op ($∞)**: Sandbox cooperativo com sucata infinita para testar todas as armas e chefões juntos.
+- **⚔️ PvP Arena (Todos contra Todos / FFA)**: Arsenal completo liberado, headshots 2x, respawn rápido em pontos seguros, pickups periódicos e meta de abates (10 / 15 / 25 / 40).
+- **🛡️ PvP Equipes (Time Azul vs Time Vermelho / TDM)**: Uniformes e placar por equipe, escolha de time no lobby e sem fogo amigo.
+- **☣️ PvPvE Caos**: Jogadores lutam entre si ENQUANTO sobrevivem às hordas de zumbis simultaneamente!
+
+### Recursos Multiplayer Extras
+- **Sistema de Caído & Reviver (Co-op)**: Ao zerar o HP com aliados vivos, você cai em vez de encerrar a partida — aliados podem segurar **`E`** perto de você para te reviver! Quem sangrar entra em **Modo Espectador** e renasce na próxima onda.
+- **Avatares 3D Articulados**: Modelos de sobreviventes com cor/time, arma visível, lanterna, nome flutuante, barra de vida e hitboxes de cabeça/corpo.
+- **Chat no Lobby e no Jogo** (`Enter` ou `Y`) + **Placar ao Vivo** (`Tab`) + **Migração Automática de Host** caso o criador da sala saia.
 
 ## Controles
 - **W A S D** (ou Setas): Mover
 - **Shift**: Correr • **C / Ctrl Esq.**: Slide / Deslizar
-- **Espaço**: Pular / Bhop (mantenha inércia no ar e faça *air-strafe* estilo Krunker.io para acumular velocidade)
-- **Mouse**: Olhar 360° e Mirar
-- **Clique Esquerdo**: Atirar
-- **Clique Direito** ou **V**: Mirar (ADS com alinhamento nas miras 3D e luneta óptica no Rifle / Barrett .50)
-- **R**: Recarregar
-- **1 – 6** (ou Scroll do Mouse): Trocar de arma 3D (inclui a sniper pesada **Barrett .50**)
-- **G**: Lançar Granada 3D
-- **T**: Posicionar Torreta Automática 3D
-- **F**: Ligar / Desligar Lanterna Tática
-- **B**: Abrir / Fechar Loja de Armas e Melhorias
-- **ESC / P**: Pausar
-- **M**: Silenciar / Ativar Áudio
-
-## Recursos 3D
-- **6 Modelos de Armas 3D** em primeira pessoa (com mãos táticas, recuo, animação de recarga, mira ADS alinhada, luneta óptica e clarão de disparo): Pistola 9mm, Escopeta 12, Submetralhadora, Rifle Tático, Lança-Granadas e **Barrett .50** (sniper pesada perfurante).
-- **Sistema de Desmembramento & Headshots**: Tiros e explosões arrancam braços (reduz dano), pernas (deixa manco ou rastejando) e cabeças (**2x de dano crítico**, decapitação e bônus de sucata).
-- **6 Tipos de Zumbis 3D Articulados**: Andarilho, Corredor, Brutamontes, Cuspideira (ácido 3D), Explosivo e **Chefe Titã Alfa** a cada 5 ondas.
-- **Modo História (Livro) & Sobrevivência Infinita**: Escolha no menu entre a campanha narrativa em **4 Capítulos** contada em um **Livro / Diário aberto** (progredindo pelos 3 mapas até a Arena do Titã + Epílogo) ou o modo **Sobrevivência Infinita**.
-- **3 Mapas Rotativos**: Alterne entre **Ruas da Quarentena**, **Pátio Industrial** e **Base Militar Abandonada** conforme avança na história ou vence chefões no modo infinito.
-- **Portal & Arena do Chefão**: A cada 5 ondas um portal dimensional se abre na cidade levando a uma arena própria contra o **Titã Alfa**, que possui 2 fases, investida brutal, onda sísmica (pule para desviar!), rajada de orbes sombrios, invocação de lacaios e alta recompensa em sucata/pontos ao ser eliminado.
-- **Cenários Escaláveis & Minimapa 2D**: Pule (`Espaço`) para subir em cima de carros, caixas, barreiras e contêineres (via caixas laterais), e acompanhe obstáculos, zumbis, itens e portais no minimapa tático rotativo.
-- **Iluminação 3D e Névoa Noturna**: Lanterna dinâmica no jogador, postes iluminados, lua de sangue, sombras em tempo real e radar tático rotativo.
-- **100% Offline**: Biblioteca `three.min.js` inclusa localmente + áudio procedural em Web Audio API + recordes salvos no navegador (`localStorage`).
+- **Espaço**: Pular / Bhop (*air-strafe* para acumular velocidade)
+- **Mouse**: Olhar 360° e Mirar • **Clique Esquerdo**: Atirar
+- **Clique Direito** ou **V**: Mirar (ADS / Luneta Óptica)
+- **R**: Recarregar • **1 – 8** (ou Scroll): Trocar de arma 3D
+- **E**: Escalar / Trocar Arma no Chão / **Segurar para Reviver Aliado (Co-op)**
+- **G**: Granada 3D • **H**: Bandagem • **T**: Torreta Automática 3D
+- **F**: Lanterna Tática • **B**: Loja de Armas e Melhorias
+- **Tab**: Placar Multiplayer • **Enter / Y**: Chat no Jogo
+- **ESC / P**: Pausar • **M**: Silenciar / Ativar Áudio

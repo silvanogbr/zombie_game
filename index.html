@@ -154,6 +154,67 @@
         <div class="radar-label" id="minimap-label">MINIMAPA • RUAS</div>
       </div>
 
+      <!-- Multiplayer HUD Additions -->
+      <div id="mp-squad-panel" class="hidden">
+        <div class="mp-squad-header">
+          <span id="mp-hud-room">SALA ----</span>
+          <span id="mp-hud-ping">0 ms</span>
+        </div>
+        <div id="mp-squad-list"></div>
+      </div>
+
+      <div id="mp-pvp-banner" class="hidden">
+        <div id="mp-pvp-scores"></div>
+        <div id="mp-pvp-goal">META: 15 ABATES</div>
+      </div>
+
+      <div id="mp-revive-prompt" class="hidden">
+        <div id="mp-revive-text">✚ SEGURE <kbd>E</kbd> PARA REVIVER ALIADO</div>
+        <div class="mp-revive-track"><div id="mp-revive-fill"></div></div>
+      </div>
+
+      <div id="mp-status-overlay" class="hidden">
+        <div class="mp-status-card">
+          <div class="mp-status-badge" id="mp-status-badge">CAÍDO</div>
+          <h3 id="mp-status-title">VOCÊ FOI DERRUBADO!</h3>
+          <p id="mp-status-sub">Aguarde um aliado segurar [E] perto de você para te reviver...</p>
+          <div class="mp-status-timer" id="mp-status-timer"></div>
+        </div>
+      </div>
+
+      <div id="mp-chat-box" class="hidden">
+        <div id="mp-chat-messages"></div>
+        <div id="mp-chat-input-wrap" class="hidden">
+          <input type="text" id="mp-chat-input" maxlength="180" placeholder="Digite sua mensagem e aperte Enter..." autocomplete="off" />
+        </div>
+        <div id="mp-chat-hint"><kbd>Enter</kbd> Chat • <kbd>Tab</kbd> Placar</div>
+      </div>
+
+      <div id="mp-scoreboard" class="hidden">
+        <div class="mp-sb-card">
+          <div class="mp-sb-header">
+            <div>
+              <h3 id="mp-sb-title">PLACAR DA PARTIDA</h3>
+              <span id="mp-sb-sub">SALA ---- • MODO</span>
+            </div>
+            <span id="mp-sb-ping">PING: 0ms</span>
+          </div>
+          <table class="mp-sb-table">
+            <thead>
+              <tr>
+                <th>Jogador</th>
+                <th>Status</th>
+                <th>Abates</th>
+                <th>HS</th>
+                <th>Mortes</th>
+                <th>Pontos</th>
+              </tr>
+            </thead>
+            <tbody id="mp-sb-body"></tbody>
+          </table>
+        </div>
+      </div>
+
       <!-- Center Banner for Wave Announcements -->
       <div id="banner-toast" class="hidden">
         <div id="banner-title">ONDA 1</div>
@@ -186,8 +247,8 @@
           <img src="cover.jpg" alt="Capa Zona Morta 3D" class="cover-art" />
           <div class="cover-vignette"></div>
           <div class="cover-top-badges">
-            <span class="badge-top">FPS 3D LOCAL • WEBGL</span>
-            <span class="badge-edition">V1.0.7</span>
+            <span class="badge-top">FPS 3D • SOLO &amp; MULTIPLAYER</span>
+            <span class="badge-edition">V2.0 MP</span>
           </div>
           <div class="cover-bottom-overlay">
             <h1 class="game-title">ZONA <span>MORTA 3D</span></h1>
@@ -245,7 +306,10 @@
             </div>
           </div>
 
-          <button id="btn-start" class="btn-primary btn-large start-cta">📖 ABRIR DIÁRIO DA HISTÓRIA</button>
+          <div class="start-cta-row">
+            <button id="btn-start" class="btn-primary btn-large start-cta">📖 ABRIR DIÁRIO DA HISTÓRIA</button>
+            <button id="btn-open-mp" class="btn-mp btn-large">🌐 MULTIPLAYER ONLINE / LAN (CO-OP &amp; PVP)</button>
+          </div>
 
           <div class="controls-box">
             <div class="controls-col">
@@ -364,6 +428,7 @@
         <div class="btn-stack">
           <button id="btn-resume" class="btn-primary">▶ CONTINUAR (TRAVAR MIRA)</button>
           <button id="btn-pause-shop" class="btn-secondary">🛒 ABRIR LOJA [B]</button>
+          <button id="btn-pause-lobby" class="btn-secondary hidden">📋 VOLTAR AO LOBBY DA SALA</button>
           <button id="btn-restart-pause" class="btn-secondary">↻ REINICIAR</button>
           <button id="btn-menu-pause" class="btn-danger">⬅ VOLTAR AO MENU</button>
         </div>
@@ -402,10 +467,236 @@
         </div>
       </div>
     </div>
+    <!-- MULTIPLAYER LOBBY MODAL -->
+    <div id="mp-lobby-modal" class="overlay hidden">
+      <div class="modal-card mp-modal-card">
+        <div class="mp-header">
+          <div>
+            <span class="menu-eyebrow">MULTIPLAYER LAN / ONLINE • TODOS OS MODOS</span>
+            <h2>🌐 CENTRAL MULTIPLAYER — ZONA MORTA 3D</h2>
+          </div>
+          <div class="mp-header-right">
+            <span id="mp-conn-pill" class="mp-conn-pill disconnected">● Desconectado</span>
+            <button id="btn-mp-close" class="icon-btn" title="Fechar">✕</button>
+          </div>
+        </div>
+
+        <!-- Connection & Profile Bar -->
+        <div class="mp-profile-bar">
+          <div class="mp-field">
+            <label for="mp-name-input">SEU APELIDO</label>
+            <input type="text" id="mp-name-input" maxlength="18" placeholder="Seu nome..." autocomplete="off" />
+          </div>
+          <div class="mp-field mp-field-wide">
+            <label for="mp-server-input">SERVIDOR WEBSOCKET</label>
+            <input type="text" id="mp-server-input" placeholder="ws://localhost:3000" autocomplete="off" />
+          </div>
+          <button id="btn-mp-connect" class="btn-secondary">🔌 Conectar</button>
+        </div>
+
+        <div id="mp-error-banner" class="mp-error-banner hidden"></div>
+
+        <!-- VIEW 1: ROOM BROWSER (CREATE / JOIN) -->
+        <div id="mp-browser-view" class="mp-view">
+          <div class="mp-browser-grid">
+            <!-- Left: Create Room -->
+            <div class="mp-panel">
+              <h3>➕ Criar Nova Sala</h3>
+              <div class="mp-form-stack">
+                <div class="mp-field">
+                  <label for="mp-create-name">NOME DA SALA</label>
+                  <input type="text" id="mp-create-name" maxlength="24" placeholder="Esquadrão Alfa" autocomplete="off" />
+                </div>
+                <div class="mp-field">
+                  <label>MODO DE JOGO</label>
+                  <select id="mp-create-mode">
+                    <option value="endless">♾️ Infinito Co-op (Ondas + Chefões)</option>
+                    <option value="story">📖 História Co-op (4 Capítulos)</option>
+                    <option value="test">🧪 Teste Co-op ($∞ Sandbox)</option>
+                    <option value="pvp_ffa">⚔️ PvP Arena (Todos contra Todos)</option>
+                    <option value="pvp_tdm">🛡️ PvP Equipes (Azul vs Vermelho)</option>
+                    <option value="pvp_zombies">☣️ PvPvE Caos (Zumbis + PvP)</option>
+                  </select>
+                </div>
+                <div class="mp-inline-row">
+                  <div class="mp-field">
+                    <label for="mp-create-max">MÁX. JOGADORES</label>
+                    <select id="mp-create-max">
+                      <option value="2">2 Jogadores</option>
+                      <option value="4">4 Jogadores</option>
+                      <option value="6" selected>6 Jogadores</option>
+                      <option value="8">8 Jogadores</option>
+                    </select>
+                  </div>
+                  <label class="mp-check-label">
+                    <input type="checkbox" id="mp-create-public" checked />
+                    Sala Pública
+                  </label>
+                </div>
+                <button id="btn-mp-create" class="btn-primary">🚀 CRIAR SALA</button>
+              </div>
+            </div>
+
+            <!-- Right: Join by Code + Public Rooms -->
+            <div class="mp-panel">
+              <h3>🔑 Entrar em uma Sala</h3>
+              <div class="mp-join-code-row">
+                <input type="text" id="mp-join-code" maxlength="6" placeholder="CÓDIGO (EX: A4K9)" autocomplete="off" />
+                <button id="btn-mp-join-code" class="btn-secondary">Entrar</button>
+              </div>
+
+              <div class="mp-rooms-header">
+                <h4>📡 Salas Públicas Abertas</h4>
+                <button id="btn-mp-refresh" class="icon-btn" title="Atualizar lista">↻</button>
+              </div>
+              <div id="mp-public-rooms-list" class="mp-public-rooms-list">
+                <div class="mp-empty">Conecte ao servidor para ver salas abertas.</div>
+              </div>
+              <div class="mp-server-tip">
+                💡 Para jogar em rede local (Wi-Fi) ou neste PC, execute <code>start-server.bat</code> ou <code>node server.js</code> e abra o link exibido no console.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 2: ACTIVE ROOM LOBBY -->
+        <div id="mp-room-view" class="mp-view hidden">
+          <div class="mp-room-topbar">
+            <div class="mp-room-id-group">
+              <span class="mp-code-label">CÓDIGO DA SALA</span>
+              <strong id="mp-room-code" class="mp-code-pill">----</strong>
+              <button id="btn-mp-copy-code" class="btn-secondary btn-xs">📋 Copiar</button>
+              <span id="mp-room-title" class="mp-room-title-txt"></span>
+            </div>
+            <button id="btn-mp-leave" class="btn-danger btn-xs">⬅ Sair da Sala</button>
+          </div>
+
+          <div class="mp-room-grid">
+            <!-- Left: Match Settings -->
+            <div class="mp-panel">
+              <h3>⚙️ Configuração da Partida <span id="mp-host-only-tag" class="mp-tag-muted">(Somente o Host edita)</span></h3>
+
+              <div class="mp-mode-grid" id="mp-lobby-mode-grid">
+                <button class="mp-mode-btn" data-mp-mode="story">📖 História Co-op</button>
+                <button class="mp-mode-btn" data-mp-mode="endless">♾️ Infinito Co-op</button>
+                <button class="mp-mode-btn" data-mp-mode="test">🧪 Teste Co-op</button>
+                <button class="mp-mode-btn" data-mp-mode="pvp_ffa">⚔️ PvP Arena</button>
+                <button class="mp-mode-btn" data-mp-mode="pvp_tdm">🛡️ PvP Equipes</button>
+                <button class="mp-mode-btn" data-mp-mode="pvp_zombies">☣️ PvPvE Caos</button>
+              </div>
+              <p id="mp-mode-desc" class="mp-mode-desc"></p>
+
+              <div class="mp-settings-grid">
+                <div class="mp-field" id="mp-opt-diff-wrap">
+                  <label>DIFICULDADE</label>
+                  <select id="mp-lobby-diff">
+                    <option value="easy">Fácil</option>
+                    <option value="normal" selected>Normal</option>
+                    <option value="hard">Pesadelo</option>
+                  </select>
+                </div>
+
+                <div class="mp-field" id="mp-opt-map-wrap">
+                  <label>MAPA DA ARENA</label>
+                  <select id="mp-lobby-map">
+                    <option value="0">🏙️ Ruas da Quarentena</option>
+                    <option value="1">🏭 Pátio Industrial</option>
+                    <option value="2">🪖 Base Militar</option>
+                    <option value="3">🌋 Arena do Titã</option>
+                  </select>
+                </div>
+
+                <div class="mp-field hidden" id="mp-opt-chap-wrap">
+                  <label>CAPÍTULO INICIAL</label>
+                  <select id="mp-lobby-chap">
+                    <option value="0">Cap. I — Ruas da Quarentena</option>
+                    <option value="1">Cap. II — Pátio Industrial</option>
+                    <option value="2">Cap. III — Base Militar</option>
+                    <option value="3">Cap. IV — Cratera do Soberano</option>
+                  </select>
+                </div>
+
+                <div class="mp-field hidden" id="mp-opt-kills-wrap">
+                  <label>META DE ABATES (VITÓRIA)</label>
+                  <select id="mp-lobby-kills">
+                    <option value="10">10 Abates</option>
+                    <option value="15" selected>15 Abates</option>
+                    <option value="25">25 Abates</option>
+                    <option value="40">40 Abates</option>
+                  </select>
+                </div>
+
+                <label class="mp-check-label" id="mp-opt-ff-wrap">
+                  <input type="checkbox" id="mp-lobby-ff" />
+                  Fogo Amigo (Co-op)
+                </label>
+              </div>
+
+              <!-- Team Selector (TDM only) -->
+              <div id="mp-team-picker" class="mp-team-picker hidden">
+                <span>ESCOLHER TIME:</span>
+                <button id="btn-team-blue" class="btn-team-blue">🔵 TIME AZUL</button>
+                <button id="btn-team-red" class="btn-team-red">🔴 TIME VERMELHO</button>
+              </div>
+            </div>
+
+            <!-- Right: Players & Lobby Chat -->
+            <div class="mp-panel mp-panel-col">
+              <h3>👥 Jogadores na Sala (<span id="mp-player-count">1/6</span>)</h3>
+              <div id="mp-lobby-players" class="mp-lobby-players"></div>
+
+              <div class="mp-lobby-chat">
+                <div id="mp-lobby-chat-log" class="mp-lobby-chat-log"></div>
+                <div class="mp-lobby-chat-row">
+                  <input type="text" id="mp-lobby-chat-input" maxlength="180" placeholder="Mensagem para a sala..." autocomplete="off" />
+                  <button id="btn-mp-lobby-send" class="btn-secondary btn-xs">Enviar</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mp-room-footer">
+            <button id="btn-mp-ready" class="btn-secondary">✅ MARCAR PRONTO</button>
+            <button id="btn-mp-start-match" class="btn-primary btn-large">⚔️ INICIAR PARTIDA MULTIPLAYER</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MULTIPLAYER MATCH END MODAL -->
+    <div id="mp-match-end-modal" class="overlay hidden">
+      <div class="modal-card mp-end-card">
+        <div class="gameover-badge" id="mp-end-badge">FIM DE PARTIDA</div>
+        <h2 id="mp-end-title">VITÓRIA!</h2>
+        <p id="mp-end-subtitle" class="subtitle"></p>
+
+        <table class="mp-sb-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Jogador</th>
+              <th>Time</th>
+              <th>Abates</th>
+              <th>Headshots</th>
+              <th>Mortes</th>
+              <th>Pontos</th>
+            </tr>
+          </thead>
+          <tbody id="mp-end-tbody"></tbody>
+        </table>
+
+        <div class="mp-end-actions">
+          <button id="btn-mp-rematch" class="btn-primary">↻ JOGAR NOVAMENTE</button>
+          <button id="btn-mp-back-lobby" class="btn-secondary">📋 VOLTAR AO LOBBY</button>
+          <button id="btn-mp-exit-menu" class="btn-danger">⬅ SAIR PARA MENU</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script src="three.min.js"></script>
   <script src="audio.js"></script>
+  <script src="multiplayer.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
